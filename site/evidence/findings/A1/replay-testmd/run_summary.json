@@ -1,0 +1,202 @@
+{
+  "run_id": "replay",
+  "test_id": "test",
+  "objective": "Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1",
+  "start_url": "https://ecommerce-playground.lambdatest.io/",
+  "start_time": "2026-12-02T11:02:02.299476+00:00",
+  "config": {
+    "reasoning_provider": "replay",
+    "reasoning_model": "replay",
+    "vision_provider": "replay",
+    "vision_model": "replay",
+    "screen_width": 1920,
+    "screen_height": 1080,
+    "max_steps": 16
+  },
+  "credits_consumed": 0.0,
+  "steps": [
+    {
+      "step": 1,
+      "duration_ms": 3731.1,
+      "url": "https://kaneai-playground.lambdatest.io/",
+      "status": "passed",
+      "step_file": "step_001.json",
+      "action_type": "navigate",
+      "action_target": "Navigate to https://ecommerce-playground.lambdatest.io/",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 2,
+      "duration_ms": 513.8,
+      "url": "https://ecommerce-playground.lambdatest.io/",
+      "status": "passed",
+      "step_file": "step_002.json",
+      "action_type": "fill",
+      "action_target": "Typing iPhone in the search box",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 3,
+      "duration_ms": 196.5,
+      "url": "https://ecommerce-playground.lambdatest.io/",
+      "status": "passed",
+      "step_file": "step_003.json",
+      "action_type": "scroll",
+      "action_target": "Scrolling to the Search button",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 4,
+      "duration_ms": 2472.1,
+      "url": "https://ecommerce-playground.lambdatest.io/",
+      "status": "passed",
+      "step_file": "step_004.json",
+      "action_type": "click",
+      "action_target": "Clicking Search for iPhone",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 5,
+      "duration_ms": 4669.6,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone",
+      "status": "passed",
+      "step_file": "step_005.json",
+      "action_type": "wait",
+      "action_target": "Waiting for the search results page to finish loading",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 6,
+      "duration_ms": 163.3,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone",
+      "status": "passed",
+      "step_file": "step_006.json",
+      "action_type": "analyze",
+      "action_target": "Reading the product name from the first search result",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 7,
+      "duration_ms": 485.7,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone",
+      "status": "passed",
+      "step_file": "step_007.json",
+      "action_type": "scroll",
+      "action_target": "Scrolling down to the first search result purchase controls",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 8,
+      "duration_ms": 8281.6,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone",
+      "status": "passed",
+      "step_file": "step_008.json",
+      "action_type": "hover",
+      "action_target": "Hover over 'the first iPhone product card in the Products meeting the search cri",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 9,
+      "duration_ms": 1767.0,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone",
+      "status": "passed",
+      "step_file": "step_009.json",
+      "action_type": "click",
+      "action_target": "Clicking the iPhone product link in the first search result",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 10,
+      "duration_ms": 4420.8,
+      "url": "https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone",
+      "status": "passed",
+      "step_file": "step_010.json",
+      "action_type": "wait",
+      "action_target": "Waiting for the iPhone product page to finish loading",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 11,
+      "duration_ms": 694.0,
+      "url": "https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone",
+      "status": "passed",
+      "step_file": "step_011.json",
+      "action_type": "click",
+      "action_target": "Clicking add to cart for the first result",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 12,
+      "duration_ms": 2352.1,
+      "url": "https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone",
+      "status": "passed",
+      "step_file": "step_012.json",
+      "action_type": "click",
+      "action_target": "Clicking the shopping cart link in the header top-right",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 13,
+      "duration_ms": 4625.4,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+      "status": "passed",
+      "step_file": "step_013.json",
+      "action_type": "wait",
+      "action_target": "Waiting for the shopping cart to finish loading",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 14,
+      "duration_ms": 4911.3,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+      "status": "passed",
+      "step_file": "step_014.json",
+      "action_type": "analyze",
+      "action_target": "Checking whether the {{product_name}} product is present in the cart",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 15,
+      "duration_ms": 7742.1,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+      "status": "passed",
+      "step_file": "step_015.json",
+      "action_type": "analyze",
+      "action_target": "Reading the {{product_name}} quantity from the cart",
+      "success": true,
+      "method": "action"
+    },
+    {
+      "step": 16,
+      "duration_ms": 86.2,
+      "url": "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+      "status": "passed",
+      "step_file": "step_016.json",
+      "action_type": "assert",
+      "action_target": "the cart contains {{product_name}} with quantity 1",
+      "success": true,
+      "method": "assertion"
+    }
+  ],
+  "errors": [],
+  "end_time": "2026-12-02T11:02:50.130166+00:00",
+  "total_duration_ms": 47827.4750290002,
+  "final_status": "passed",
+  "final_url": "https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart",
+  "total_steps": 16,
+  "reason": "replay completed"
+}

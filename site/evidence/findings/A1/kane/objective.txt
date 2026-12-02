@@ -1,0 +1,1 @@
+Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1

@@ -1,0 +1,30 @@
+{
+  "session_id": "981ee6bc-e49e-4ab6-a61b-2952aea1156b",
+  "started_at": "2026-12-02T11:01:47.303Z",
+  "ended_at": "2026-12-02T11:02:50.855Z",
+  "model": "v16-alpha",
+  "environment": "prod",
+  "profile": "test",
+  "plan": null,
+  "status": "complete",
+  "outcome": "passed",
+  "total_runs": 1,
+  "test_id": "06f20dd4-3797-4a93-8781-d87208e78e73",
+  "testcase_id": null,
+  "commit_id": "981ee6bc-e49e-4ab6-a61b-2952aea1156b",
+  "project_id": null,
+  "upload_status": "pending",
+  "upload_attempts": 0,
+  "last_upload_attempt": null,
+  "upload_error": null,
+  "runs": [
+    {
+      "index": 0,
+      "objective": "Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1",
+      "status": "passed",
+      "summary": "",
+      "run_dir": "~/.testmuai/kaneai/sessions/981ee6bc-e49e-4ab6-a61b-2952aea1156b/scratch/0/replay-test"
+    }
+  ],
+  "credits_consumed": 0
+}

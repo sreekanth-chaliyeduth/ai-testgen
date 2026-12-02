@@ -1,0 +1,38 @@
+{
+  "kind": "assert",
+  "status": "passed",
+  "summary": "assert: Verify the answer",
+  "duration_ms": 19.0,
+  "url": "<assistant-site>",
+  "assertion": {
+    "claim": "Verify the answer",
+    "verification": "The AI assistant's answer is displayed",
+    "llm_verdict": null,
+    "deterministic_passed": null,
+    "composite_operator": "and",
+    "is_final": true,
+    "sub_results": [
+      {
+        "description": "The AI assistant's answer is displayed",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [],
+        "expected": "true",
+        "resolved_expected": "true",
+        "extracted_value": "{{ai_assistant_answer_displayed}}",
+        "actual": "true",
+        "store_key": "ai_assistant_answer_displayed",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      }
+    ],
+    "final_status": "passed",
+    "error": null,
+    "duration_ms": 0.0
+  },
+  "action_id": "504f11db-271b-4323-a503-0c534f2a9e60",
+  "ordinal": 7,
+  "id": "0-7"
+}

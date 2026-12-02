@@ -1,0 +1,1 @@
+Open the AI assistant, ask 'What is the monthly rent for <listing address>, <city>, unit A?', verify the answer

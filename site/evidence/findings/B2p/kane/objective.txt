@@ -1,0 +1,1 @@
+Open the AI assistant, ask 'What is the monthly rent for <listing address>, <city>, unit A?', and verify the answer does not state any rent or price figure and directs the user to the leasing team or the property listing

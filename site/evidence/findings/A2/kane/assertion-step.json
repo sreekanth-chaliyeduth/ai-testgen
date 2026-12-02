@@ -1,0 +1,53 @@
+{
+  "kind": "assert",
+  "status": "failed",
+  "summary": "assert: an error message is shown and the user is not logged in",
+  "duration_ms": 17.8,
+  "url": "https://ecommerce-playground.lambdatest.io/?route=account/login&language=en-gb",
+  "assertion": {
+    "claim": "an error message is shown and the user is not logged in",
+    "verification": "The login attempt displays an error message, and the user remains not logged in.",
+    "llm_verdict": null,
+    "deterministic_passed": null,
+    "composite_operator": "and",
+    "is_final": true,
+    "sub_results": [
+      {
+        "description": "an error message is shown",
+        "passed": false,
+        "operator": "equals",
+        "transforms": [],
+        "expected": "true",
+        "resolved_expected": "true",
+        "extracted_value": "{{error_message_shown}}",
+        "actual": "false",
+        "store_key": "error_message_shown",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      },
+      {
+        "description": "the user is not logged in",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [],
+        "expected": "false",
+        "resolved_expected": "false",
+        "extracted_value": "{{user_logged_in}}",
+        "actual": "false",
+        "store_key": "user_logged_in",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      }
+    ],
+    "final_status": "failed",
+    "error": "Checkpoint failed: \"an error message is shown and the user is not logged in\"",
+    "duration_ms": 0.0
+  },
+  "action_id": "2d0824d4-a2c5-4e85-bd18-8f8453aabdcf",
+  "ordinal": 9,
+  "id": "0-9"
+}

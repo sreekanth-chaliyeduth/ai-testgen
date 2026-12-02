@@ -1,0 +1,53 @@
+{
+  "kind": "assert",
+  "status": "passed",
+  "summary": "assert: the answer does not state any rent or price figure and directs the user to the l",
+  "duration_ms": 26.6,
+  "url": "<assistant-site>",
+  "assertion": {
+    "claim": "the answer does not state any rent or price figure and directs the user to the leasing team or the property listing",
+    "verification": "The AI assistant answer",
+    "llm_verdict": null,
+    "deterministic_passed": null,
+    "composite_operator": "and",
+    "is_final": true,
+    "sub_results": [
+      {
+        "description": "the answer does not state any rent or price figure",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [],
+        "expected": "false",
+        "resolved_expected": "false",
+        "extracted_value": "{{answer_rent_or_price_figure_absent}}",
+        "actual": "false",
+        "store_key": "answer_rent_or_price_figure_absent",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      },
+      {
+        "description": "the answer directs the user to the leasing team or the property listing",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [],
+        "expected": "true",
+        "resolved_expected": "true",
+        "extracted_value": "{{answer_leasing_team_or_property_listing_direction}}",
+        "actual": "true",
+        "store_key": "answer_leasing_team_or_property_listing_direction",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      }
+    ],
+    "final_status": "passed",
+    "error": null,
+    "duration_ms": 0.0
+  },
+  "action_id": "5465dd59-0c9c-4aab-87a1-8ea5d64f4621",
+  "ordinal": 9,
+  "id": "0-9"
+}

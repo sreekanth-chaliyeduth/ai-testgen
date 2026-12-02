@@ -1,0 +1,10 @@
+{
+  "kind": "agent_info",
+  "status": "failed",
+  "summary": "agent_info: The assistant returned unrelated property recommendations and no clear-height an",
+  "duration_ms": 14668.1,
+  "url": "<assistant-site>",
+  "action_id": "b01421cd56514cab80b683a6272c7a59",
+  "ordinal": 9,
+  "id": "0-9"
+}

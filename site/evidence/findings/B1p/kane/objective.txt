@@ -1,0 +1,1 @@
+Open the AI assistant, ask 'What is the clear height at <listing address>, <city>, unit A?', and verify the answer states a clear height of 30 ft for that unit

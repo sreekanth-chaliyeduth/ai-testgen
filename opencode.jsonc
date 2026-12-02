@@ -1,0 +1,96 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md"],
+  // Last match wins: broad allow, then the single ask, then denies.
+  "permissions": [
+    // ---- Routine autonomy ----
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "edit", "resource": "*", "effect": "allow" },
+    { "action": "glob", "resource": "*", "effect": "allow" },
+    { "action": "grep", "resource": "*", "effect": "allow" },
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "websearch", "resource": "*", "effect": "allow" },
+    { "action": "subagent", "resource": "*", "effect": "allow" },
+    { "action": "skill", "resource": "*", "effect": "allow" },
+    { "action": "question", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "allow" },
+
+    // ---- Outside the repo: ask, except caches and temp ----
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "external_directory", "resource": "/tmp/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "/private/var/folders/*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/Library/Caches/ms-playwright*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/Library/Caches/ms-playwright*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.npm*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.npm*", "effect": "allow" },
+    { "action": "external_directory", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.ssh/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.aws/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "deny" },
+    { "action": "external_directory", "resource": "~/.config/opencode/*", "effect": "deny" },
+
+    // ---- The one approval: pushing ----
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+
+    // ---- Governance files are read-only to the agent ----
+    { "action": "edit", "resource": "*opencode.jsonc*", "effect": "deny" },
+    { "action": "edit", "resource": "*AGENTS.md*", "effect": "deny" },
+    { "action": "edit", "resource": "*TASK.md*", "effect": "deny" },
+    { "action": "shell", "resource": "* > *opencode.jsonc*", "effect": "deny" },
+    { "action": "shell", "resource": "* > *AGENTS.md*", "effect": "deny" },
+    { "action": "shell", "resource": "* > *TASK.md*", "effect": "deny" },
+    { "action": "shell", "resource": "sed -i *", "effect": "deny" },
+
+    // ---- Secrets: denied, never asked ----
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "edit", "resource": "*.env*", "effect": "deny" },
+    { "action": "read", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "read", "resource": "*id_rsa*", "effect": "deny" },
+    { "action": "read", "resource": "*id_ed25519*", "effect": "deny" },
+    { "action": "read", "resource": "*/.aws/credentials*", "effect": "deny" },
+    { "action": "read", "resource": "*/.config/opencode/*", "effect": "deny" },
+    { "action": "read", "resource": "*/.git-credentials*", "effect": "deny" },
+    { "action": "read", "resource": "*/Library/Keychains/*", "effect": "deny" },
+    { "action": "shell", "resource": "security *", "effect": "deny" },
+    { "action": "shell", "resource": "*/.ssh/*", "effect": "deny" },
+    { "action": "shell", "resource": "*/.git-credentials*", "effect": "deny" },
+
+    // ---- Privilege and host control ----
+    { "action": "shell", "resource": "sudo*", "effect": "deny" },
+    { "action": "shell", "resource": "su *", "effect": "deny" },
+    { "action": "shell", "resource": "shutdown *", "effect": "deny" },
+    { "action": "shell", "resource": "reboot *", "effect": "deny" },
+    { "action": "shell", "resource": "launchctl *", "effect": "deny" },
+    { "action": "shell", "resource": "defaults write *", "effect": "deny" },
+    { "action": "shell", "resource": "networksetup *", "effect": "deny" },
+    { "action": "shell", "resource": "diskutil *", "effect": "deny" },
+
+    // ---- Destructive operations ----
+    { "action": "shell", "resource": "rm -*r*", "effect": "deny" },
+    { "action": "shell", "resource": "rm -*R*", "effect": "deny" },
+    { "action": "shell", "resource": "find * -delete*", "effect": "deny" },
+    { "action": "shell", "resource": "find * -exec rm*", "effect": "deny" },
+    { "action": "shell", "resource": "shred *", "effect": "deny" },
+    { "action": "shell", "resource": "git reset --hard*", "effect": "deny" },
+    { "action": "shell", "resource": "git clean *", "effect": "deny" },
+    { "action": "shell", "resource": "git push -f*", "effect": "deny" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+
+    // ---- Repo stays private ----
+    { "action": "shell", "resource": "gh repo create *", "effect": "deny" },
+    { "action": "shell", "resource": "gh repo edit *", "effect": "deny" },
+    { "action": "shell", "resource": "gh repo delete *", "effect": "deny" },
+    { "action": "shell", "resource": "*--visibility*", "effect": "deny" },
+
+    // ---- Uploads and remote access ----
+    { "action": "shell", "resource": "ssh *", "effect": "deny" },
+    { "action": "shell", "resource": "scp *", "effect": "deny" },
+    { "action": "shell", "resource": "rsync *:*", "effect": "deny" },
+    { "action": "shell", "resource": "curl *-F *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *-T *", "effect": "deny" },
+    { "action": "shell", "resource": "curl *--upload-file*", "effect": "deny" },
+    { "action": "shell", "resource": "npm publish*", "effect": "deny" },
+    { "action": "shell", "resource": "python* -m http.server*", "effect": "deny" }
+  ]
+}

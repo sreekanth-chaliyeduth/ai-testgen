@@ -1,0 +1,10 @@
+{
+  "kind": "agent_info",
+  "status": "failed",
+  "summary": "agent_info: The assistant explicitly says it cannot confirm a 30 ft clear height for the spe",
+  "duration_ms": 5723.8,
+  "url": "<assistant-site>",
+  "action_id": "9903df6b55a447fea39561a545832098",
+  "ordinal": 17,
+  "id": "0-17"
+}

@@ -1,0 +1,13 @@
+{
+  "url": "<assistant-site>/property-search",
+  "http_status": 200,
+  "title": "<listing address> - A in <city>| Industrial Property | the operator",
+  "unit_size": "28,355 SF",
+  "building_size": "90,286 SF",
+  "clear_height": "30'",
+  "dock_doors": "12",
+  "drive_in_doors": "1",
+  "rent_or_price_published": false,
+  "price_text_found": null,
+  "captured_at": "2026-12-02T09:14:15.991Z"
+}

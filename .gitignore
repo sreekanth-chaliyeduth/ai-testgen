@@ -1,0 +1,10 @@
+.venv/
+node_modules/
+__pycache__/
+tmp/
+.testmuai/
+.env
+.env.*
+*.zip
+!site/evidence/**/*.zip
+.DS_Store

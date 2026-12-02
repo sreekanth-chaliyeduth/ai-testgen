@@ -1,0 +1,1 @@
+Attempt login with an invalid email and password, verify an error message is shown and the user is not logged in

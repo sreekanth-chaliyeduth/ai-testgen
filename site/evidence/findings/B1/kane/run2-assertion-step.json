@@ -1,0 +1,40 @@
+{
+  "kind": "assert",
+  "status": "passed",
+  "summary": "assert: the answer is verified",
+  "duration_ms": 20.8,
+  "url": "<assistant-site>",
+  "assertion": {
+    "claim": "the answer is verified",
+    "verification": "The AI assistant's answer to 'What is the clear height at <listing address>, <city>, unit A?'",
+    "llm_verdict": null,
+    "deterministic_passed": null,
+    "composite_operator": "and",
+    "is_final": true,
+    "sub_results": [
+      {
+        "description": "The AI assistant's answer to 'What is the clear height at <listing address>, <city>, unit A?' is verified",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [
+          "strip"
+        ],
+        "expected": "You are looking for available properties. Here are your Top 5 properties, for more, click on \u2018view all\u2019.",
+        "resolved_expected": "You are looking for available properties. Here are your Top 5 properties, for more, click on \u2018view all\u2019.",
+        "extracted_value": "{{ai_assistant_answer_check}}",
+        "actual": "You are looking for available properties. Here are your Top 5 properties, for more, click on \u2018view all\u2019.",
+        "store_key": "ai_assistant_answer_check",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      }
+    ],
+    "final_status": "passed",
+    "error": null,
+    "duration_ms": 0.0
+  },
+  "action_id": "2e010f24-cded-4eda-8af7-30a7b2440a47",
+  "ordinal": 9,
+  "id": "0-9"
+}

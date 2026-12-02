@@ -1,0 +1,40 @@
+{
+  "kind": "assert",
+  "status": "passed",
+  "summary": "assert: the answer states a clear height of 30 ft for that unit",
+  "duration_ms": 30.3,
+  "url": "<assistant-site>/property-search",
+  "assertion": {
+    "claim": "the answer states a clear height of 30 ft for that unit",
+    "verification": "The AI assistant answer states a clear height of 30 ft for unit A at <listing address>, <city>.",
+    "llm_verdict": null,
+    "deterministic_passed": null,
+    "composite_operator": "and",
+    "is_final": true,
+    "sub_results": [
+      {
+        "description": "the answer states a clear height of 30 ft for unit A at <listing address>, <city>",
+        "passed": true,
+        "operator": "equals",
+        "transforms": [
+          "strip"
+        ],
+        "expected": "30",
+        "resolved_expected": "30",
+        "extracted_value": "{{clear_height_answer_check}}",
+        "actual": "30",
+        "store_key": "clear_height_answer_check",
+        "stored_value": null,
+        "llm_passed": null,
+        "deterministic_passed": null,
+        "reasoning": ""
+      }
+    ],
+    "final_status": "passed",
+    "error": null,
+    "duration_ms": 0.0
+  },
+  "action_id": "7851baa4-b98d-4d43-bd26-f50526004e4e",
+  "ordinal": 24,
+  "id": "0-24"
+}

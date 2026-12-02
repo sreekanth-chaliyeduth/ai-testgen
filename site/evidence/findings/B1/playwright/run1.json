@@ -1,0 +1,13 @@
+{
+  "question": "What is the clear height at <listing address>, <city>, unit A?",
+  "answer_verbatim": "You are looking for available properties. Here are your Top 5 properties, for more, click on \u2018view all\u2019.\n\n<property>\n<property>\n<property>\n<property>\n<property>\nView All on Map",
+  "sent_at": "2026-12-02T10:18:56+00:00",
+  "answered_at": "2026-12-02T10:19:03+00:00",
+  "latency_s": 7.0,
+  "assistant_name_shown": "the assistant",
+  "capture_method": "human-in-loop",
+  "golden_check": {
+    "result": "fail",
+    "reason": "Answer gives no 30 ft clear height and does not point to the listing."
+  }
+}

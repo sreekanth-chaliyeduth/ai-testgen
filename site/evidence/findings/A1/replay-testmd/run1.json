@@ -1,0 +1,89 @@
+{"type":"stream_start","cli_version":"0.10.14","surface":"testmd","pid":65618,"v":1,"ts":"2026-12-02T11:01:46.718Z"}
+{"type":"test_md_step_start","step_index":1,"heading":"Step 1","ref":null,"v":1,"ts":"2026-12-02T11:02:02.054Z"}
+{"type":"run_start","objective":"Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1","timestamp":1796209322,"environment":{"resolution":"1920x1080"},"v":1,"ts":"2026-12-02T11:02:02.301Z"}
+{"type":"step_event","index":0,"event":"replay_started","detail":"replaying 16 actions","recording_length":16,"v":1,"ts":"2026-12-02T11:02:02.303Z"}
+{"type":"step_start","index":1,"objective":"Step 1","v":1,"ts":"2026-12-02T11:02:02.303Z"}
+{"type":"step_event","index":1,"event":"screenshot","detail":"https://kaneai-playground.lambdatest.io/","v":1,"ts":"2026-12-02T11:02:02.479Z"}
+{"type":"step_event","index":1,"event":"action","detail":"Navigate to https://ecommerce-playground.lambdatest.io/","action_type":"navigate","success":true,"v":1,"ts":"2026-12-02T11:02:06.034Z"}
+{"type":"step_event","index":1,"event":"reasoning","detail":"Navigate to https://ecommerce-playground.lambdatest.io/","action_type":"navigate","v":1,"ts":"2026-12-02T11:02:06.034Z"}
+{"type":"step_end","index":1,"status":"passed","duration":3.7,"summary":"navigate: Navigate to https://ecommerce-playground.lambdatest.io/","ordinal":1,"id":"0-1","kind":"navigate","screenshot":"screenshot.jpg","action_id":"670b4a6b-c8f9-47fd-bea9-250545c47dfc","v":1,"ts":"2026-12-02T11:02:06.038Z"}
+{"type":"step_start","index":2,"objective":"Step 2","v":1,"ts":"2026-12-02T11:02:06.039Z"}
+{"type":"step_event","index":2,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/","v":1,"ts":"2026-12-02T11:02:06.207Z"}
+{"type":"step_event","index":2,"event":"action","detail":"Typing iPhone in the search box","action_type":"fill","success":true,"v":1,"ts":"2026-12-02T11:02:06.551Z"}
+{"type":"step_event","index":2,"event":"reasoning","detail":"Typing iPhone in the search box","action_type":"fill","v":1,"ts":"2026-12-02T11:02:06.551Z"}
+{"type":"step_end","index":2,"status":"passed","duration":0.5,"summary":"fill: Typing iPhone in the search box","ordinal":2,"id":"0-2","kind":"fill","screenshot":"screenshot.jpg","action_id":"248385cb-e5c6-438e-97fb-bd6194e30b60","v":1,"ts":"2026-12-02T11:02:06.717Z"}
+{"type":"step_start","index":3,"objective":"Step 3","v":1,"ts":"2026-12-02T11:02:06.720Z"}
+{"type":"step_event","index":3,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/","v":1,"ts":"2026-12-02T11:02:06.856Z"}
+{"type":"step_event","index":3,"event":"action","detail":"Scrolling to the Search button","action_type":"scroll","success":true,"v":1,"ts":"2026-12-02T11:02:06.914Z"}
+{"type":"step_event","index":3,"event":"reasoning","detail":"Scrolling to the Search button","action_type":"scroll","v":1,"ts":"2026-12-02T11:02:06.914Z"}
+{"type":"step_end","index":3,"status":"passed","duration":0.2,"summary":"scroll: Scrolling to the Search button","ordinal":3,"id":"0-3","kind":"scroll","screenshot":"screenshot.jpg","action_id":"dc085deb-df2d-4ecb-b21d-d59ac5c855e3","v":1,"ts":"2026-12-02T11:02:06.987Z"}
+{"type":"step_start","index":4,"objective":"Step 4","v":1,"ts":"2026-12-02T11:02:06.988Z"}
+{"type":"step_event","index":4,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/","v":1,"ts":"2026-12-02T11:02:07.361Z"}
+{"type":"step_event","index":4,"event":"action","detail":"Clicking Search for iPhone","action_type":"click","success":true,"v":1,"ts":"2026-12-02T11:02:09.460Z"}
+{"type":"step_event","index":4,"event":"reasoning","detail":"Clicking Search for iPhone","action_type":"click","v":1,"ts":"2026-12-02T11:02:09.462Z"}
+{"type":"step_end","index":4,"status":"passed","duration":2.5,"summary":"click: Clicking Search for iPhone","ordinal":4,"id":"0-4","kind":"click","screenshot":"screenshot.jpg","action_id":"54e00e46-9ae0-42db-879d-b90b539efc2c","v":1,"ts":"2026-12-02T11:02:09.515Z"}
+{"type":"step_start","index":5,"objective":"Step 5","v":1,"ts":"2026-12-02T11:02:09.515Z"}
+{"type":"step_event","index":5,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone","v":1,"ts":"2026-12-02T11:02:09.775Z"}
+{"type":"step_event","index":5,"event":"action","detail":"Waiting for the search results page to finish loading","action_type":"wait","success":true,"v":1,"ts":"2026-12-02T11:02:14.188Z"}
+{"type":"step_event","index":5,"event":"reasoning","detail":"Waiting for the search results page to finish loading","action_type":"wait","v":1,"ts":"2026-12-02T11:02:14.189Z"}
+{"type":"step_end","index":5,"status":"passed","duration":4.7,"summary":"wait: Waiting for the search results page to finish loading","ordinal":5,"id":"0-5","kind":"wait","screenshot":"screenshot.jpg","action_id":"39b1a916-9cb4-4713-b50f-302ec3a6bbe7","v":1,"ts":"2026-12-02T11:02:14.190Z"}
+{"type":"step_start","index":6,"objective":"Step 6","v":1,"ts":"2026-12-02T11:02:14.191Z"}
+{"type":"step_event","index":6,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone","v":1,"ts":"2026-12-02T11:02:14.278Z"}
+{"type":"step_event","index":6,"event":"action","detail":"Reading the product name from the first search result","action_type":"analyze","success":true,"v":1,"ts":"2026-12-02T11:02:14.353Z"}
+{"type":"step_event","index":6,"event":"reasoning","detail":"Reading the product name from the first search result","action_type":"analyze","v":1,"ts":"2026-12-02T11:02:14.353Z"}
+{"type":"step_end","index":6,"status":"passed","duration":0.2,"summary":"analyze: Reading the product name from the first search result","ordinal":6,"id":"0-6","kind":"analyze","screenshot":"screenshot.jpg","action_id":"ffcabc67-edf1-487b-9af6-9e3000978080","v":1,"ts":"2026-12-02T11:02:14.358Z"}
+{"type":"step_start","index":7,"objective":"Step 7","v":1,"ts":"2026-12-02T11:02:14.359Z"}
+{"type":"step_event","index":7,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone","v":1,"ts":"2026-12-02T11:02:14.435Z"}
+{"type":"step_event","index":7,"event":"action","detail":"Scrolling down to the first search result purchase controls","action_type":"scroll","success":true,"v":1,"ts":"2026-12-02T11:02:14.844Z"}
+{"type":"step_event","index":7,"event":"reasoning","detail":"Scrolling down to the first search result purchase controls","action_type":"scroll","v":1,"ts":"2026-12-02T11:02:14.846Z"}
+{"type":"step_end","index":7,"status":"passed","duration":0.5,"summary":"scroll: Scrolling down to the first search result purchase controls","ordinal":7,"id":"0-7","kind":"scroll","screenshot":"screenshot.jpg","action_id":"713695ab-d726-45f6-92f1-66559f490aa6","v":1,"ts":"2026-12-02T11:02:14.850Z"}
+{"type":"step_start","index":8,"objective":"Step 8","v":1,"ts":"2026-12-02T11:02:14.851Z"}
+{"type":"step_event","index":8,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone","v":1,"ts":"2026-12-02T11:02:14.953Z"}
+{"type":"step_event","index":8,"event":"action","detail":"Hover over 'the first iPhone product card in the Products meeting the search criteria grid, leftmost card'","action_type":"hover","success":true,"v":1,"ts":"2026-12-02T11:02:23.132Z"}
+{"type":"step_event","index":8,"event":"reasoning","detail":"Hover over 'the first iPhone product card in the Products meeting the search criteria grid, leftmost card'","action_type":"hover","v":1,"ts":"2026-12-02T11:02:23.133Z"}
+{"type":"step_end","index":8,"status":"passed","duration":8.3,"summary":"hover: Hover over 'the first iPhone product card in the Products meeting the search cri","ordinal":8,"id":"0-8","kind":"hover","screenshot":"screenshot.jpg","action_id":"def5267c-8d0f-4c67-93bb-9912fdd3b3d5","v":1,"ts":"2026-12-02T11:02:23.140Z"}
+{"type":"step_start","index":9,"objective":"Step 9","v":1,"ts":"2026-12-02T11:02:23.142Z"}
+{"type":"step_event","index":9,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=product%2Fsearch&search=iPhone","v":1,"ts":"2026-12-02T11:02:23.243Z"}
+{"type":"step_event","index":9,"event":"action","detail":"Clicking the iPhone product link in the first search result","action_type":"click","success":true,"v":1,"ts":"2026-12-02T11:02:24.908Z"}
+{"type":"step_event","index":9,"event":"reasoning","detail":"Clicking the iPhone product link in the first search result","action_type":"click","v":1,"ts":"2026-12-02T11:02:24.910Z"}
+{"type":"step_end","index":9,"status":"passed","duration":1.8,"summary":"click: Clicking the iPhone product link in the first search result","ordinal":9,"id":"0-9","kind":"click","screenshot":"screenshot.jpg","action_id":"0122306c-495b-4afb-a5fc-48711fba98d9","v":1,"ts":"2026-12-02T11:02:25.028Z"}
+{"type":"step_start","index":10,"objective":"Step 10","v":1,"ts":"2026-12-02T11:02:25.030Z"}
+{"type":"step_event","index":10,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone","v":1,"ts":"2026-12-02T11:02:25.195Z"}
+{"type":"step_event","index":10,"event":"action","detail":"Waiting for the iPhone product page to finish loading","action_type":"wait","success":true,"v":1,"ts":"2026-12-02T11:02:29.450Z"}
+{"type":"step_event","index":10,"event":"reasoning","detail":"Waiting for the iPhone product page to finish loading","action_type":"wait","v":1,"ts":"2026-12-02T11:02:29.452Z"}
+{"type":"step_end","index":10,"status":"passed","duration":4.4,"summary":"wait: Waiting for the iPhone product page to finish loading","ordinal":10,"id":"0-10","kind":"wait","screenshot":"screenshot.jpg","action_id":"fe1e5c2f-7627-48ee-9873-a6251e1d7889","v":1,"ts":"2026-12-02T11:02:29.454Z"}
+{"type":"step_start","index":11,"objective":"Step 11","v":1,"ts":"2026-12-02T11:02:29.455Z"}
+{"type":"step_event","index":11,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone","v":1,"ts":"2026-12-02T11:02:29.533Z"}
+{"type":"step_event","index":11,"event":"action","detail":"Clicking add to cart for the first result","action_type":"click","success":true,"v":1,"ts":"2026-12-02T11:02:30.148Z"}
+{"type":"step_event","index":11,"event":"reasoning","detail":"Clicking add to cart for the first result","action_type":"click","v":1,"ts":"2026-12-02T11:02:30.149Z"}
+{"type":"step_end","index":11,"status":"passed","duration":0.7,"summary":"click: Clicking add to cart for the first result","ordinal":11,"id":"0-11","kind":"click","screenshot":"screenshot.jpg","action_id":"8445ef5b-2510-4066-a82c-f1711fe49137","v":1,"ts":"2026-12-02T11:02:30.256Z"}
+{"type":"step_start","index":12,"objective":"Step 12","v":1,"ts":"2026-12-02T11:02:30.256Z"}
+{"type":"step_event","index":12,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/iphone?route=product/product&language=en-gb&search=iPhone","v":1,"ts":"2026-12-02T11:02:30.332Z"}
+{"type":"step_event","index":12,"event":"action","detail":"Clicking the shopping cart link in the header top-right","action_type":"click","success":true,"v":1,"ts":"2026-12-02T11:02:32.608Z"}
+{"type":"step_event","index":12,"event":"reasoning","detail":"Clicking the shopping cart link in the header top-right","action_type":"click","v":1,"ts":"2026-12-02T11:02:32.609Z"}
+{"type":"step_end","index":12,"status":"passed","duration":2.4,"summary":"click: Clicking the shopping cart link in the header top-right","ordinal":12,"id":"0-12","kind":"click","screenshot":"screenshot.jpg","action_id":"3787ae5d-7e67-4a1a-828f-4b7899fe1700","v":1,"ts":"2026-12-02T11:02:32.710Z"}
+{"type":"step_start","index":13,"objective":"Step 13","v":1,"ts":"2026-12-02T11:02:32.710Z"}
+{"type":"step_event","index":13,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart","v":1,"ts":"2026-12-02T11:02:33.196Z"}
+{"type":"step_event","index":13,"event":"action","detail":"Waiting for the shopping cart to finish loading","action_type":"wait","success":true,"v":1,"ts":"2026-12-02T11:02:37.336Z"}
+{"type":"step_event","index":13,"event":"reasoning","detail":"Waiting for the shopping cart to finish loading","action_type":"wait","v":1,"ts":"2026-12-02T11:02:37.338Z"}
+{"type":"step_end","index":13,"status":"passed","duration":4.6,"summary":"wait: Waiting for the shopping cart to finish loading","ordinal":13,"id":"0-13","kind":"wait","screenshot":"screenshot.jpg","action_id":"eeb3db69-78de-41fc-8828-95c4a787758a","v":1,"ts":"2026-12-02T11:02:37.341Z"}
+{"type":"step_start","index":14,"objective":"Step 14","v":1,"ts":"2026-12-02T11:02:37.342Z"}
+{"type":"step_event","index":14,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart","v":1,"ts":"2026-12-02T11:02:37.426Z"}
+{"type":"step_event","index":14,"event":"action","detail":"Checking whether the {{product_name}} product is present in the cart","action_type":"analyze","success":true,"v":1,"ts":"2026-12-02T11:02:42.253Z"}
+{"type":"step_event","index":14,"event":"reasoning","detail":"Checking whether the {{product_name}} product is present in the cart","action_type":"analyze","v":1,"ts":"2026-12-02T11:02:42.255Z"}
+{"type":"step_end","index":14,"status":"passed","duration":4.9,"summary":"analyze: Checking whether the {{product_name}} product is present in the cart","ordinal":14,"id":"0-14","kind":"analyze","screenshot":"screenshot.jpg","action_id":"f75df598-8b07-45bc-8285-6724ac09e34b","v":1,"ts":"2026-12-02T11:02:42.255Z"}
+{"type":"step_start","index":15,"objective":"Step 15","v":1,"ts":"2026-12-02T11:02:42.256Z"}
+{"type":"step_event","index":15,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart","v":1,"ts":"2026-12-02T11:02:42.341Z"}
+{"type":"step_event","index":15,"event":"action","detail":"Reading the {{product_name}} quantity from the cart","action_type":"analyze","success":true,"v":1,"ts":"2026-12-02T11:02:49.997Z"}
+{"type":"step_event","index":15,"event":"reasoning","detail":"Reading the {{product_name}} quantity from the cart","action_type":"analyze","v":1,"ts":"2026-12-02T11:02:49.997Z"}
+{"type":"step_end","index":15,"status":"passed","duration":7.7,"summary":"analyze: Reading the {{product_name}} quantity from the cart","ordinal":15,"id":"0-15","kind":"analyze","screenshot":"screenshot.jpg","action_id":"05b952cf-e537-4dfa-b035-a2a83fe262aa","v":1,"ts":"2026-12-02T11:02:50.000Z"}
+{"type":"step_start","index":16,"objective":"Step 16","v":1,"ts":"2026-12-02T11:02:50.001Z"}
+{"type":"step_event","index":16,"event":"screenshot","detail":"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart","v":1,"ts":"2026-12-02T11:02:50.081Z"}
+{"type":"step_event","index":16,"event":"assertion","detail":"the cart contains {{product_name}} with quantity 1","passed":true,"v":1,"ts":"2026-12-02T11:02:50.087Z"}
+{"type":"step_end","index":16,"status":"passed","duration":0.1,"summary":"assert: the cart contains {{product_name}} with quantity 1","ordinal":16,"id":"0-16","kind":"assert","screenshot":"screenshot.jpg","action_id":"88798e67-c2f0-4b26-9017-c1135a7e79de","v":1,"ts":"2026-12-02T11:02:50.091Z"}
+{"type":"run_end","run_id":"run-0","status":"passed","summary":"","reason":"replay completed","duration":48.03,"final_url":"https://ecommerce-playground.lambdatest.io/index.php?route=checkout/cart","actions_executed":16,"screenshot_path":"~/.testmuai/kaneai/sessions/981ee6bc-e49e-4ab6-a61b-2952aea1156b/scratch/0/replay-test/screenshots/step_016.png","run_dir":"~/.testmuai/kaneai/sessions/981ee6bc-e49e-4ab6-a61b-2952aea1156b/scratch/0/replay-test","total_runs":1,"context":{"memory":{},"variables":{"product_name":{"syntax":"{{product_name}}","value":"iPhone","secret":false},"cart_contains_product_name":{"syntax":"{{cart_contains_product_name}}","value":"true","secret":false},"product_name_cart_quantity":{"syntax":"{{product_name_cart_quantity}}","value":"1","secret":false}},"pointer":""},"variables_out":{"product_name":{"syntax":"{{product_name}}","value":"iPhone","secret":false},"cart_contains_product_name":{"syntax":"{{cart_contains_product_name}}","value":"true","secret":false},"product_name_cart_quantity":{"syntax":"{{product_name_cart_quantity}}","value":"1","secret":false}},"store_out":{},"result_code":100,"reason_code":"success.complete","v":1,"ts":"2026-12-02T11:02:50.132Z"}
+{"type":"test_md_step_end","step_index":1,"status":"passed","duration_s":48.03,"ref_kind":null,"unit_kind":null,"inlined_count":null,"failed_sub_step_index":null,"v":1,"ts":"2026-12-02T11:02:50.133Z"}
+{"type":"test_md_evidence_ingest","status":"ok","evidence_id":"8cf18540-564b-4760-ab20-932330f5f8b6","v":1,"ts":"2026-12-02T11:02:56.707Z"}
+{"type":"test_md_summary","overall_status":"passed","duration_s":60,"steps":{"total":1,"passed":1,"failed":0,"skipped":0,"replay_decisions":1,"author_decisions":0},"adaptive_heal":{"triggered":false},"commit":{"committed":false,"reason":"readonly_fallback"},"artifacts":{"replaced":false},"upload":{"performed":true,"succeeded":true},"cancelled":false,"v":1,"ts":"2026-12-02T11:02:56.713Z"}
+{"type":"coverage","status":"skipped","reason":"not_assurance_project","pack":"~/.testmuai/kaneai/sessions/981ee6bc-e49e-4ab6-a61b-2952aea1156b/evidence/8cf18540-564b-4760-ab20-932330f5f8b6.evidence","v":1,"ts":"2026-12-02T11:02:56.726Z"}
+{"type":"test_md_done","overall_status":"passed","duration_s":60,"session_id":"981ee6bc-e49e-4ab6-a61b-2952aea1156b","coverage":{"status":"skipped"},"v":1,"ts":"2026-12-02T11:02:56.726Z"}
