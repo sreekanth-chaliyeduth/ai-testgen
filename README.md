@@ -6,7 +6,7 @@ A small, hands-on study with TestMu AI's Kane CLI (0.10.14) on a free trial. Kan
 
 Why this exists: I wanted to understand AI-assisted test authoring hands-on, with a small budget and no special access. The goal was to learn how these tools behave, where they save effort, and where human review adds the most value. It is an exploration, not a product review or benchmark.
 
-**Read it:** the GitHub Pages site for this repository, or open `site/index.html` locally.
+**Read it:** [Live website](https://ai-testgen.sreekanthc.com/) | [GitHub repository](https://github.com/sreekanth-chaliyeduth/evaluating-ai-test-generation)
 
 ## Three lessons
 
@@ -51,7 +51,7 @@ Independent learning exercise. No affiliation with or endorsement by the tool ve
 
 ## Related work
 
-[Pipeline Rescue Kit](https://github.com/sreekanth-chaliyeduth/pipeline-rescue-kit)
+Pipeline Rescue Kit — [Live website](https://pipeline-rescue.sreekanthc.com/) | [GitHub repository](https://github.com/sreekanth-chaliyeduth/pipeline-rescue-kit)
 
 ## License
 
