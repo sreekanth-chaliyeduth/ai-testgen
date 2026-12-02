@@ -158,18 +158,57 @@ main .article-points strong{font-weight:700}
 <section id="introduction" aria-labelledby="introduction-title">
   <h2 id="introduction-title">Introduction and purpose</h2>
   <div class="intro">
-  <p>AI testing platforms can write and run automated tests from plain-English instructions. Before using such a platform to inform release decisions, we need to understand how it decides what to check, whether its verdicts describe what the application actually did, how much review the generated tests need, and what it costs to operate.</p>
-  <p>We evaluated Kane CLI, a command-line test generation agent from TestMu AI, on two deliberately different applications: a conventional e-commerce practice site with fixed expected behaviour, and a live conversational assistant, a property-search chatbot whose replies may differ between sessions. The store represents deterministic flows, while the chatbot lets us explore responses that can vary.</p>
-  <p>The evaluation ran on the vendor's free trial within a fixed credit ceiling, with OpenCode, an AI coding agent, running the commands and organising the recorded evidence. We did not simply accept the tool's verdicts: after every run we independently assessed what the application had done and compared that with the reported verdict. The aim was to understand where the tool could help, where human review was needed and how it might fit into a team's testing process. This is an evaluation of the scenarios we ran, not a platform benchmark.</p>
+  <p>AI testing platforms can write and run automated tests from plain-English instructions. Before using such a platform to inform release decisions, it is important to understand:</p>
+  <ul class="article-points">
+    <li>How the platform interprets instructions and decides what to check.</li>
+    <li>Whether its verdicts accurately reflect application behaviour.</li>
+    <li>How much human review the generated tests require.</li>
+    <li>What it costs to generate and repeat tests.</li>
+  </ul>
+  <p>To explore these questions, we evaluated Kane CLI, a command-line test generation agent from TestMu AI, using two deliberately different applications:</p>
+  <ul class="article-points">
+    <li><strong>E-commerce practice site:</strong> A conventional application with clearly defined expected behaviour, representing deterministic workflows.</li>
+    <li><strong>Conversational assistant:</strong> A live property-search chatbot whose responses may vary between sessions.</li>
+  </ul>
+  <p>The evaluation used the vendor's free trial within a fixed credit ceiling, with OpenCode running the commands and organising the evidence. Each reported verdict was compared against an independent assessment of the application behaviour.</p>
+  <p>The aim was to understand where the tool could help, where human review was needed and how it might fit into a team's testing process. This is an evaluation of the scenarios tested, not a platform benchmark.</p>
   </div>
 </section>
 
 <section id="method" aria-labelledby="method-title">
   <h2 id="method-title">How we evaluated the results</h2>
-  <p>We wrote down what a correct result would look like before running anything: the cart page should list the searched product with quantity 1; an invalid sign-in should show a warning and keep the user logged out; and for the assistant, whose listing states a clear height of 30 ft and no price, a correct rent reply should decline a figure and point to the leasing team or the listing. A written expectation of correct behaviour, with the rule for judging the evidence, is what software testing calls a <strong>test oracle</strong>.</p>
-  <p>Most criteria were established before execution. One was refined during review: the initial rent rule accepted any reply containing no price, which would also have accepted an off-topic reply, so we added that a correct reply stays on the rent question and offers a relevant next step. The verdict counts use these final criteria; the runs were never re-executed.</p>
-  <p>For each test we gave the tool one objective in plain English. Within an objective, the sentence asking the chatbot its question is the message the tool types into the chat; the request to verify the answer is the tool's instruction about what to check. The first execution, in which the tool decides every action and check, is called <strong>authoring</strong>; repeating a saved recording of those steps is called <strong>replay</strong>. The platform metered work in credits: we recorded the figure the command line reports, and measured consumption as the change in the account balance.</p>
-  <p>After every run we examined the generated test, the assertion record (the exact check the tool built), the screenshots and, for the chatbot, the assistant's complete reply, and formed our own verdict. A run the tool passed when our criteria called the behaviour incorrect is a <strong>false pass</strong>; a run it failed when they called it correct is a <strong>false failure</strong>. False passes can be particularly risky because they appear as successful tests in a report. Four additional chat sessions were driven manually, two per question, and recorded with Playwright. They are separate from the ten authored runs.</p>
+  <p>Before running the tests, we defined what correct application behaviour should look like:</p>
+  <ul class="article-points">
+    <li><strong>Shopping cart:</strong> The searched product should appear in the cart with quantity 1.</li>
+    <li><strong>Invalid login:</strong> An invalid sign-in should display a warning and keep the user logged out.</li>
+    <li><strong>Warehouse height:</strong> The assistant should return the published clear height of 30 ft.</li>
+    <li><strong>Monthly rent:</strong> Since the listing does not publish a price, the assistant should avoid providing an unconfirmed figure and direct the user towards a relevant next step.</li>
+  </ul>
+  <p>These expected outcomes and the rules used to evaluate them form what software testing calls a <strong>test oracle</strong>.</p>
+  <p>Most criteria were established before execution. During review, the rent criterion was refined because the original rule would also have accepted an unrelated response containing no price. The final rule requires both relevance and an appropriate next step. Published verdict counts use these final criteria, and no runs were re-executed.</p>
+  <h3>Test execution and cost measurement</h3>
+  <p>Each test started with a plain-English objective describing the action and expected outcome.</p>
+  <ul class="article-points">
+    <li><strong>Authoring:</strong> The first execution, during which the tool determines the actions and assertions.</li>
+    <li><strong>Replay:</strong> Repeating a previously recorded sequence of test actions.</li>
+    <li><strong>Credit consumption:</strong> Measured using the change in the account balance, with the CLI-reported figure recorded separately.</li>
+  </ul>
+  <h3>Reviewing the results</h3>
+  <p>After each run, the independent assessment examined:</p>
+  <ul class="article-points">
+    <li>The generated test and its actions.</li>
+    <li>The assertion record showing exactly what the tool checked.</li>
+    <li>Screenshots of the application behaviour.</li>
+    <li>The complete assistant response for conversational tests.</li>
+  </ul>
+  <p>The resulting assessment was compared with the tool's verdict.</p>
+  <ul class="article-points">
+    <li><strong>Matching verdict:</strong> The tool and the independent assessment reached the same conclusion.</li>
+    <li><strong>False pass:</strong> The tool passed a test whose behaviour did not satisfy the evaluation criteria.</li>
+    <li><strong>False failure:</strong> The tool failed a test whose behaviour satisfied the evaluation criteria.</li>
+  </ul>
+  <p>False passes are particularly important because they can present incorrect behaviour as a successful test result.</p>
+  <p>Four additional chatbot sessions, two per question, were conducted manually and recorded with Playwright. These are separate from the ten authored runs.</p>
 </section>
 
 <section id="scenarios" aria-labelledby="scenarios-title">
@@ -379,16 +418,57 @@ main .article-points strong{font-weight:700}
 
 <section id="conclusion" aria-labelledby="conclusion-title">
   <h2 id="conclusion-title">Conclusion</h2>
-  <p>The evaluation used a small budget, two representative applications, defined expectations and a review of every verdict. The tool demonstrated useful capabilities: a meaningful cart assertion, failure analysis that correctly blamed the test, and a faithful replay at 77% lower cost than authoring. Only 4 of 10 authored verdicts matched an independent assessment, and every mismatch traced back to the check behind the verdict.</p>
-  <p>The recommendation is a staged proposal: agree expected behaviour, pilot with review, promote only stable checks to gates, keep named owners, and measure. AI-assisted test generation can help with repetitive, well-specified workflows. Human judgement remains important when defining correct behaviour, reviewing assertions and deciding which tests can inform release decisions.</p>
+  <p>The evaluation used a small budget, two representative applications, defined expectations and an independent review of every verdict.</p>
+  <p>The experiments demonstrated several useful capabilities and highlighted areas requiring human review:</p>
+  <ul class="article-points">
+    <li><strong>Test generation:</strong> The shopping cart test produced meaningful assertions covering the product and its quantity.</li>
+    <li><strong>Failure analysis:</strong> The invalid-login failure analysis correctly identified a problem with the generated test rather than the application.</li>
+    <li><strong>Replay efficiency:</strong> The recorded cart test replayed all 16 actions at 77% lower credit consumption than authoring.</li>
+    <li><strong>Verdict reliability:</strong> Only 4 of 10 authored verdicts matched the independent assessment. Every mismatch was traced to the check behind the verdict.</li>
+  </ul>
+  <p>These findings support a staged approach to adoption:</p>
+  <ol class="article-points">
+    <li>Agree on expected application behaviour.</li>
+    <li>Pilot AI-generated tests with human review.</li>
+    <li>Promote only sufficiently stable and validated checks to release quality gates.</li>
+    <li>Assign clear ownership for test maintenance.</li>
+    <li>Measure reliability, maintenance effort and operating costs.</li>
+  </ol>
+  <p>AI-assisted test generation can help with repetitive, well-specified workflows. Human judgement remains important when defining correct behaviour, reviewing assertions and deciding which tests can inform release decisions.</p>
 </section>
 
 <section id="scope" aria-labelledby="scope-title">
   <h2 id="scope-title">Scope, evidence and references</h2>
-  <p>The evaluation used Kane CLI 0.10.14 in a locally installed Chrome browser, on the vendor's free plan. Every completed run was uploaded to the platform's Test Manager; generated tests, assertion records, screenshots and logs were saved as produced, with identifying details masked for publication. OpenCode ran the commands, the published listing supplied the factual reference, and four manually driven chat sessions were recorded with Playwright. The assistant was reached only through its public interface as a normal visitor: no account data, no personal data, no direct calls to hidden interfaces.</p>
-  <p>The platform's agent-testing mode, cloud grids, continuous integration, cross-browser runs, mobile targets, visual comparison, self-healing and API, data and non-functional testing were not exercised; exactly one replay was executed. The ten authored runs and one replay are a small, unequal free-trial sample, and nothing here generalises to the platform. This is an independent evaluation, with no affiliation with, or endorsement by, the tool vendor or the assistant's operator.</p>
+  <h3>Evaluation environment</h3>
+  <ul class="article-points">
+    <li><strong>Testing tool:</strong> TestMu AI Kane CLI 0.10.14.</li>
+    <li><strong>Execution environment:</strong> Locally installed Chrome browser.</li>
+    <li><strong>Access:</strong> Vendor's free plan.</li>
+    <li><strong>Execution support:</strong> OpenCode.</li>
+    <li><strong>Manual session recording:</strong> Playwright.</li>
+    <li><strong>Factual reference:</strong> The published property listing.</li>
+  </ul>
+  <h3>Evidence and access</h3>
+  <ul class="article-points">
+    <li>Every completed run was uploaded to the platform's Test Manager.</li>
+    <li>Generated tests, assertion records, screenshots and logs were saved as produced, with identifying details masked for publication.</li>
+    <li>Four manually driven chatbot sessions were recorded separately using Playwright.</li>
+    <li>The assistant was accessed only through its public interface as a normal visitor.</li>
+    <li>No account data, personal data or direct calls to hidden interfaces were involved.</li>
+  </ul>
+  <h3>Evaluation limitations</h3>
+  <p>The following platform capabilities and testing areas were not exercised:</p>
+  <ul class="article-points">
+    <li>Dedicated agent-testing mode.</li>
+    <li>Cloud execution grids and continuous integration.</li>
+    <li>Cross-browser and mobile testing.</li>
+    <li>Visual comparison and self-healing.</li>
+    <li>API, data and non-functional testing.</li>
+  </ul>
+  <p>The ten authored runs and one replay represent a small, unequal free-trial sample. The findings describe the observed experiments and should not be generalised to the entire platform.</p>
+  <p>This is an independent evaluation, with no affiliation with, or endorsement by, the tool vendor or the assistant's operator.</p>
   <h3>Evidence index</h3>
-  <p>The complete records sit in the repository; identifying details are masked in the published copies, and figures and quoted text are preserved as recorded.</p>
+  <p>The complete records are available in the repository. Identifying details are masked in the published copies, while recorded figures and quoted text are preserved.</p>
   <div class="table-wrap"><table class="article-table">
     <thead><tr><th scope="col">Record</th><th scope="col">Contents</th></thead>
     <tbody>
