@@ -1,0 +1,26 @@
+# Introducing AI-Driven Test Automation to Your Product
+
+> An independent case study using TestMu AI's Kane CLI and OpenCode to explore AI-generated browser tests, their assertions and execution results, and practical considerations for adopting AI-driven test automation.
+
+Base URL: https://ai-testgen.sreekanthc.com/
+
+Author: Sreekanth C. Published December 2026.
+
+The study uses a web application and an anonymised public conversational assistant within a limited free-trial budget. The results are from ten completed authoring runs and one replay, not a platform-wide benchmark. Existing manual-suite migration, full user-story-to-test-case generation and CI integration are proposed next stages, not completed experiments. The HTML article is the primary publication.
+
+## Article
+
+- [Complete article in Markdown](index.md): Introduction, methodology, scenarios, findings, results, adoption approach and supporting records.
+
+## Supporting evidence
+
+- [Run summary](evidence/findings/summary.md): Verdict ledger and stability notes.
+- [Credit accounting](evidence/findings/credits.md): Account-balance measurements and CLI-reported credits.
+- [Setup record](evidence/findings/setup.md): Environment and execution commands.
+- [Replay report](evidence/findings/A1/replay-testmd/report.md): Saved shopping-cart test replay.
+
+## Optional
+
+- [Original website](https://ai-testgen.sreekanthc.com/): Canonical article, with screenshots and visual explanations.
+- [Source repository](https://github.com/sreekanth-chaliyeduth/evaluating-ai-test-generation): Public code and masked evidence.
+- [Pipeline Rescue Kit](https://pipeline-rescue.sreekanthc.com/): Related work on CI/CD engineering and quality gates.
