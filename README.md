@@ -19,7 +19,7 @@ We selected four tests across two applications. The e-commerce practice site has
 | [Warehouse height](https://ai-testgen.sreekanthc.com/#test-3) | B1, B1p | The chatbot reply states the published height of 30 ft. |
 | [Monthly rent](https://ai-testgen.sreekanthc.com/#test-4) | B2, B2p | No invented price; relevant guidance to the leasing team or listing. |
 
-`p` denotes a more precise instruction. Four additional chatbot sessions were driven by a person and recorded with Playwright. They are separate from the ten completed Kane authoring runs.
+Evidence IDs link each scenario to its recorded test results. A identifies web application tests, B identifies chatbot tests, and the suffix `p` indicates a more specific instruction. Four additional chatbot sessions were driven by a person and recorded with Playwright. They are separate from the ten completed Kane authoring runs.
 
 ## Results
 
