@@ -1,498 +1,256 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Evaluating AI Test Generation | Sreekanth C</title>
-<meta name="description" content="A practical evaluation of TestMu AI's Kane CLI on a practice web store and a live conversational assistant: how we checked every automated verdict, what the runs cost, and a proposed approach for adopting AI-assisted testing.">
-<link rel="stylesheet" href="styles.css">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Introducing AI-Driven Test Automation to Your Product | Sreekanth C</title>
+<meta content="A small free-trial study of AI-generated browser tests and practical considerations for adopting AI-driven test automation." name="description"/>
+<link href="styles.css" rel="stylesheet"/>
 <style>
-/* Article layout on top of the shared portfolio stylesheet. Same tokens only. */
-.masthead{max-width:68rem;padding-top:3rem}
-.masthead h1{max-width:100%;font-size:clamp(2.5rem,5vw,4.3rem)}
-.masthead .subhead{max-width:55rem;font-size:1.22rem;margin-bottom:1.25rem}
-.byline{margin-top:1.1rem}
-main{max-width:68rem}
-main p,.intro p{max-width:49rem}
-main a,.site-footer a,.section-nav a{color:var(--accent)}
-main section{padding:2.5rem 0 2rem}
-main h3{margin-top:1.9rem;font-size:1.45rem}
-main h4{margin-top:1.5rem;font-size:1.12rem;font-family:var(--sans);font-weight:700}
-.intro{max-width:49rem}
-.section-nav{border-top:1px solid var(--rule);margin-top:1.5rem;gap:.3rem 1.3rem}
-.section-nav a{min-height:36px;font-weight:500}
-/* Opening screenshot collage, retained from the original design. */
-.masthead-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,0.95fr);gap:2rem;align-items:center}
-.hero-shot{position:relative;margin:0;padding-bottom:3.5rem}
-.hero-shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fffdf9}
-.hero-main{position:relative;width:88%}
-.hero-inset{position:absolute;right:0;bottom:0;width:46%;box-shadow:0 10px 28px rgba(31,30,27,.18);border-radius:6px}
-.hero-tag{position:absolute;left:.6rem;bottom:.6rem;background:var(--ink);color:var(--paper);font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.2rem .5rem;border-radius:3px}
-.hero-inset .hero-tag{left:auto;right:.6rem}
-.hero-caption{font-size:.88rem;color:var(--muted);margin:0;padding-bottom:.6rem;line-height:1.5}
-@media (max-width:900px){.masthead-grid{grid-template-columns:1fr;gap:1rem}.hero-shot{max-width:34rem}}
-@media (max-width:600px){.hero-tag{font-size:.56rem;padding:.15rem .4rem}.hero-main .hero-tag{top:.5rem;bottom:auto}.hero-inset{width:52%}}
-/* Article figures and tables. */
-.figure-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1.5rem 0}
-figure.exhibit{margin:1.5rem 0;max-width:49rem}
-figure.exhibit img,.figure-pair img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:5px;background:#fffdf9}
-figure.exhibit a{display:block}
-figure.exhibit.narrow{max-width:30rem}
-.figure-pair figure{margin:0}
-figcaption{font-size:.88rem;color:var(--muted);margin-top:.55rem;line-height:1.5}
-.article-quote{font-family:var(--serif);font-style:italic;background:var(--paper-2);border-left:3px solid var(--rule);margin:1rem 0;padding:.75rem 1rem;max-width:49rem}
-.table-wrap{margin:1rem 0 1.4rem;overflow-x:auto;max-width:100%}
-.article-table{width:100%;min-width:0;font-size:.94rem}
-.article-table th{font-size:.76rem;letter-spacing:.02em;text-transform:none}
-.article-table td{padding:.7rem .6rem;overflow-wrap:anywhere}
-.article-table caption{text-align:left;color:var(--muted);font-size:.86rem;margin-bottom:.5rem}
-.article-table td:first-child{font-weight:600}
-.rid{display:inline-block;margin-left:.4rem;font-family:var(--mono);font-size:.72rem;color:var(--muted);font-weight:400}
-.tag{display:inline-block;font-size:.8rem;font-weight:600;padding:.12rem .4rem;border-radius:3px;white-space:nowrap}
-.tag.pass{color:var(--pass);background:var(--pass-soft)}
-.tag.fail{color:var(--accent);background:var(--accent-soft)}
-.tag.agree{color:var(--pass);background:var(--pass-soft)}
-.tag.fpass{color:#7a521f;background:#f0e4cf}
-.tag.ffail{color:var(--accent);background:var(--accent-soft)}
-/* Results summary bar. */
-.results-bar{display:flex;height:2.3rem;max-width:49rem;border-radius:4px;overflow:hidden;margin:1rem 0 .45rem;color:white;font-weight:600;text-align:center;line-height:2.3rem}
-.results-bar span:nth-child(1){background:var(--pass)}.results-bar span:nth-child(2){background:#96652c}.results-bar span:nth-child(3){background:var(--accent)}
-.result-key{display:flex;flex-wrap:wrap;gap:.6rem 1.5rem;font-size:.87rem;color:var(--ink-soft);margin-bottom:1.4rem}
-.result-key span:before{content:"";display:inline-block;width:.7em;height:.7em;background:var(--pass);margin-right:.4em;border-radius:2px}
-.result-key span:nth-child(2):before{background:#96652c}.result-key span:nth-child(3):before{background:var(--accent)}
-/* Credit chart. */
-.cost-chart{max-width:49rem;margin:1.3rem 0}
-.cost-row{display:grid;grid-template-columns:11.5rem minmax(0,1fr) 3.5rem;gap:.7rem;align-items:center;margin:.35rem 0;font-size:.88rem}
-.cost-row .lab a{display:block;font-size:.84rem;font-weight:600;line-height:1.25}
-.cost-row .lab small{display:block;font-family:var(--mono);font-size:.68rem;color:var(--muted)}
-.cost-bar{background:var(--paper-2);height:1rem;border-radius:2px;overflow:hidden}.cost-bar>span{display:block;height:100%;background:var(--accent)}
-.cost-row.replay .cost-bar>span{background:var(--pass)}.cost-row.replay .lab a{color:var(--pass)}.cost-row .val{text-align:right;font-variant-numeric:tabular-nums}
-.evidence-link{font-size:.9rem;color:var(--muted)}
-.return-link{font-size:.9rem;margin-top:1.2rem}
-.site-footer{max-width:68rem}
-@media (max-width:600px){.masthead{padding-top:1.75rem}.figure-pair{grid-template-columns:1fr}main section{padding:2rem 0 1.5rem}.article-table{font-size:.84rem}.article-table td,.article-table th{padding:.55rem .35rem}.ledger{min-width:38rem}.scenario-table{min-width:30rem}.cost-row{grid-template-columns:8.2rem minmax(0,1fr) 3rem;gap:.4rem}}
-
-/* Final editorial presentation: original portfolio type and palette. */
-.masthead h1{font-size:clamp(2.5rem,4.7vw,4.15rem);letter-spacing:-.025em;line-height:1.04}
-.masthead-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:2.2rem}
-.masthead .subhead{font-size:1.2rem;line-height:1.45;margin-bottom:1.1rem}
-.hero-caption{max-width:48rem;margin-top:.4rem;font-size:.8rem}
-.hero-shot a{display:block}
-.section-nav{margin-top:1.1rem;gap:.15rem 1.25rem}
-.section-nav a{color:var(--accent);font-weight:600}
-main{font-size:17px;line-height:1.67}
-main p{margin:.85rem 0 1rem;max-width:49rem}
-main .intro{font-size:1.2rem;line-height:1.55;max-width:49rem}
-main section{padding:2.45rem 0 2rem}
-main h2{letter-spacing:-.015em;margin-bottom:1.05rem}
-main h3{line-height:1.25;font-size:1.62rem;margin-top:1.8rem;margin-bottom:.75rem}
-main h4{font-size:1.04rem;line-height:1.4;margin:1.45rem 0 .5rem;color:var(--ink)}
-#experiments h3:not(:first-of-type){border-top:1px solid var(--rule);padding-top:1.7rem;margin-top:2.2rem}
-.rid{vertical-align:middle;white-space:normal}
-#experiments h3 .rid{font-size:.73rem;margin-left:.55rem}
-main p.article-quote{padding:.85rem 1.15rem;background:var(--paper-2);border-left:3px solid var(--accent);line-height:1.6;margin:1.1rem 0 1.3rem}
-.figure-pair{gap:1.1rem;margin:1.5rem 0 1.7rem;max-width:100%}
-figure.exhibit img,.figure-pair img{border-radius:5px;box-shadow:0 3px 12px rgba(31,30,27,.055)}
-figure.exhibit a,.figure-pair a{display:block}
-figcaption{font-size:.83rem;line-height:1.5;margin-top:.65rem;max-width:100%}
-.evidence-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,19rem);align-items:start;gap:2rem;margin:.85rem 0 1.65rem;max-width:100%}
-.evidence-spread.wide{grid-template-columns:minmax(0,1fr) minmax(0,26rem)}
-.evidence-spread .evidence-copy{min-width:0;max-width:49rem}
-.evidence-spread .evidence-copy > :first-child{margin-top:0}
-.evidence-spread figure.exhibit{margin:0;max-width:none;min-width:0}
-.evidence-spread figure img{width:100%;height:auto}
-.evidence-spread figure a:focus-visible,.figure-pair a:focus-visible,.hero-shot a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-main p.evidence-link{max-width:100%;font-size:.84rem;line-height:1.65;margin:1.15rem 0 .35rem}
-main p.return-link{margin:.4rem 0 1.25rem;font-size:.84rem}
-.table-wrap{margin:1.3rem 0 1.6rem}
-.article-table{font-size:.88rem;line-height:1.5}
-.article-table caption{font-size:.84rem;line-height:1.5;margin-bottom:.65rem}
-.article-table th{background:var(--paper-2);padding:.75rem .65rem;font-size:.75rem;vertical-align:bottom}
-.article-table td{padding:.8rem .65rem}
-.article-table tbody tr:last-child td{border-bottom:1px solid var(--rule)}
-.ledger .rid{display:block;margin:.2rem 0 0;font-size:.68rem}
-.scenario-table .rid{display:none} /* evidence ID already has its own column */
-.tag{font-size:.76rem;white-space:normal;line-height:1.4}
-.results-bar{height:2.65rem;line-height:1.2;margin-top:1.4rem;max-width:49rem}
-.results-bar span{display:flex;align-items:center;justify-content:center;font-size:.84rem;padding:.35rem}
-.result-key{font-size:.82rem;gap:.5rem 1.1rem}
-.cost-chart{max-width:56rem;margin:1.5rem 0 1.65rem;padding:1.05rem 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.cost-row{grid-template-columns:13rem minmax(0,1fr) 3.5rem;gap:.85rem;min-height:2.55rem;margin:.2rem 0}
-.cost-row .lab a{font-size:.85rem;line-height:1.3}
-.cost-row .lab small{margin-top:.1rem}
-.cost-bar{height:.72rem}
-@media(max-width:900px){.masthead-grid{grid-template-columns:1fr;gap:1.1rem}.hero-shot{max-width:34rem}.evidence-spread,.evidence-spread.wide{grid-template-columns:minmax(0,1fr) minmax(0,15rem);gap:1.25rem}}
-@media(max-width:650px){main{font-size:16px;line-height:1.65}main .intro{font-size:1.1rem;line-height:1.55}.masthead h1{font-size:clamp(2.5rem,9vw,3.25rem)}.masthead .subhead{font-size:1.13rem}.hero-caption{font-size:.78rem}.section-nav{gap:0 .9rem}.section-nav a{font-size:.82rem;min-height:34px}main section{padding:2rem 0 1.45rem}main h3{font-size:1.45rem}main h4{font-size:1rem}.evidence-spread,.evidence-spread.wide{grid-template-columns:1fr;gap:.6rem;margin:1rem 0 1.5rem}.evidence-spread figure.exhibit{max-width:19rem;margin:0 auto}.evidence-spread.wide figure.exhibit{max-width:100%;margin:0}.figure-pair{grid-template-columns:1fr;gap:1rem}.article-table{font-size:.83rem}.article-table td,.article-table th{padding:.6rem .45rem}.results-bar span{font-size:.72rem}.results-bar{height:2.6rem}.cost-row{grid-template-columns:8.1rem minmax(0,1fr) 2.7rem;gap:.45rem}.cost-row .lab a{font-size:.77rem}.cost-row .lab small{font-size:.65rem}.cost-chart{padding:.8rem 0}.cost-row{min-height:2.65rem}}
-
-
-/* Scannable findings and practical steps, within the article reading width. */
-main .article-points{max-width:49rem;margin:.9rem 0 1.35rem;padding-left:1.35rem;line-height:inherit;font-size:inherit;list-style-position:outside}
-main .article-points li{margin:0 0 .8rem;padding-left:.25rem;line-height:inherit;color:var(--ink)}
-main .article-points li:last-child{margin-bottom:0}
-main .article-points li::marker{color:var(--accent);font-weight:700}
-main .article-points strong{font-weight:700}
+/* Article layout, using the existing shared palette and type styles. */
+.masthead { padding-top: 2.5rem; padding-bottom: .4rem; }
+.masthead h1 { max-width: 64rem; font-size: clamp(2.35rem, 5vw, 4.2rem); line-height: 1.08; }
+.masthead .subhead { max-width: 56rem; font-size: 1.1rem; line-height: 1.5; margin: .65rem 0 .9rem; }
+.byline { margin: .6rem 0 1rem; }
+.section-nav { gap: .25rem 1rem; }
+main { padding-bottom: 2rem; }
+main section { padding: 2.4rem 0 1.5rem; }
+main p, main li { max-width: 64rem; }
+main p { margin: .6rem 0 .85rem; }
+main h2 { margin: 0 0 .9rem; }
+main h3 { margin: 1.3rem 0 .5rem; }
+main h4 { margin: .75rem 0 .3rem; }
+main ul, main ol { padding-left: 1.3rem; margin: .5rem 0 .85rem; }
+main li { margin: .2rem 0; }
+main a, .site-footer a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tool-grid, .split, .phase-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:1.5rem; align-items:start; }
+.tool-grid { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); }
+.tool-grid h3, .phase-grid h3 { margin-top:0; }
+.tool-list { display:grid; gap:.6rem; margin:0; }
+.tool-list dt { font-weight:600; }
+.tool-list dd { margin:0; color:var(--ink-soft); }
+figure { min-width:0; margin: .85rem 0; }
+figure img { display:block; width:100%; height:auto; border:1px solid var(--rule); border-radius:5px; background:#fffdf9; }
+figcaption { color:var(--muted); font-size:.82rem; line-height:1.5; margin:.45rem 0 0; }
+.tool-grid figure { margin:0; }
+.test { padding: 1.15rem 0 1.5rem; border-bottom:1px solid var(--rule); }
+.test:last-child { border-bottom:0; padding-bottom:.2rem; }
+.test > h3 { font-size:1.55rem; margin:.35rem 0 .65rem; }
+.run-id { font-family:var(--mono); color:var(--muted); font-size:.78rem; font-weight:400; }
+.objective { font-size:.92rem; line-height:1.6; background:var(--paper-2); border-left:3px solid var(--rule); padding:.7rem .9rem; margin:.4rem 0 .9rem; font-style:italic; overflow-wrap:anywhere; max-width:64rem; }
+.input-label { font-size:.85rem; font-weight:600; color:var(--ink-soft); margin-bottom:0; }
+.raw-links { font-size:.84rem; color:var(--muted); overflow-wrap:anywhere; }
+.lesson { border-left:3px solid var(--accent); padding:.2rem 0 .2rem .85rem; margin:1rem 0; }
+.lesson strong { color:var(--ink); }
+.table-wrap { margin:.65rem 0 1rem; }
+table { min-width: 0; font-size:.9rem; }
+caption { text-align:left; color:var(--muted); font-size:.83rem; margin-bottom:.35rem; }
+th { text-transform:none; letter-spacing:0; font-size:.83rem; }
+th, td { padding:.55rem .55rem; overflow-wrap:anywhere; }
+.verdict { font-size:.82rem; font-weight:600; }
+.verdict.ok { color:var(--pass); }
+.verdict.no { color:var(--accent); }
+.summary-bar { display:flex; height:2.5rem; margin:1rem 0 .5rem; border-radius:4px; overflow:hidden; font-weight:700; }
+.summary-bar span { display:flex; align-items:center; justify-content:center; color:#fff; }
+.summary-bar .matches { width:40%; background:var(--pass); }
+.summary-bar .fp { width:30%; background:#886125; }
+.summary-bar .ff { width:30%; background:var(--accent); }
+.legend-text { display:flex; flex-wrap:wrap; gap:.5rem 1.3rem; font-size:.85rem; color:var(--ink-soft); margin-bottom:1rem; }
+.cost-panel { max-width:48rem; margin:1rem 0; }
+.cost-line { display:grid; grid-template-columns: 8.5rem minmax(0,1fr) 3.5rem; gap:.7rem; align-items:center; margin:.5rem 0; font-size:.88rem; }
+.track { background:var(--paper-2); height:1rem; border-radius:2px; overflow:hidden; }
+.bar { display:block; background:var(--teal); height:100%; }
+.bar.green { background:var(--pass); }
+.num { font-variant-numeric:tabular-nums; text-align:right; }
+.phase-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.3rem; margin:1.1rem 0; }
+.phase-grid article { border-top:2px solid var(--ink); padding:.65rem 0 0; }
+.phase-grid h3 { font-size:1.2rem; }
+.phase-grid p, .phase-grid ul { font-size:.92rem; }
+.appendix details { border:1px solid var(--rule); border-radius:4px; background:#fffdf9; margin:.6rem 0; }
+.appendix summary { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; cursor:pointer; font-weight:600; min-height:44px; }
+.appendix summary::after { content:'+'; color:var(--accent); font-size:1.25rem; font-weight:400; }
+.appendix details[open] > summary::after { content:'−'; }
+.appendix details[open] > summary { border-bottom:1px solid var(--rule); }
+.detail-body { padding:.3rem 1rem 1rem; }
+.detail-body h3 { font-size:1.2rem; }
+.site-footer { max-width:72rem; }
+@media(max-width:760px) { .tool-grid,.split,.phase-grid { grid-template-columns:1fr; gap:.65rem; } main section { padding-top:1.8rem; } .masthead { padding-top:1.6rem; } .cost-line { grid-template-columns:6.2rem minmax(0,1fr) 3rem; gap:.5rem; } table.wide { min-width:32rem; } }
+@media(max-width:480px) { body { font-size:16px; } main,.masthead { padding-left:1rem; padding-right:1rem; } th,td { padding:.4rem .35rem; font-size:.82rem; } .section-nav { gap:0 .7rem; } .section-nav a { font-size:.8rem; } .detail-body { padding:.3rem .7rem .8rem; } }
 </style>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="masthead">
-  <div class="masthead-grid">
-  <div class="masthead-copy">
-  <p class="kicker">Quality engineering · Case study</p>
-  <h1>Evaluating AI Test Generation</h1>
-  <p class="subhead">A practical evaluation of AI-generated tests, their reliability and their adoption in software testing.</p>
-  <p class="byline"><a class="author-link" href="https://www.linkedin.com/in/sreekanth-chaliyeduth/" rel="noopener">Sreekanth C</a> · December 2026</p>
-  </div>
-  <figure class="hero-shot" aria-label="The two applications under test">
-    <div class="hero-main"><a href="assets/a2-warning.webp"><img src="assets/a2-warning.webp" alt="Practice store login page with a warning message outlined" width="1000" height="562"></a><span class="hero-tag">Web store · practice site</span></div>
-    <div class="hero-inset"><a href="assets/assistant-refusal.webp"><img src="assets/assistant-refusal.webp" alt="Conversational assistant declining to quote rent, details blurred" width="590" height="515"></a><span class="hero-tag">Chatbot · live assistant</span></div>
-  </figure>
-  </div>
-  <p class="hero-caption">The two applications under evaluation: the practice store's login page after an invalid sign-in, and the assistant declining to quote an unpublished rent. Identifying details are blurred.</p>
-  <nav class="section-nav" aria-label="Article contents">
-    <a href="#introduction">Introduction</a><a href="#method">Method</a><a href="#scenarios">The tests</a><a href="#experiments">Experiments</a><a href="#results">Results</a><a href="#costs">Costs</a><a href="#lessons">Lessons</a><a href="#adoption">Adoption</a><a href="#conclusion">Conclusion</a><a href="#scope">Evidence</a>
-  </nav>
+<p class="kicker">Quality engineering · Case study</p>
+<h1>Introducing AI-Driven Test Automation to Your Product</h1>
+<p class="subhead">A practical case study using TestMu AI and OpenCode</p>
+<p class="byline"><a href="https://www.linkedin.com/in/sreekanth-chaliyeduth/" rel="noopener">Sreekanth C</a> · December 2026</p>
+<nav aria-label="Article sections" class="section-nav"><a href="#intro">Introduction</a><a href="#tools">Tools</a><a href="#method">Evaluation</a><a href="#tests">Tests</a><a href="#results">Results</a><a href="#cost">Costs</a><a href="#rollout">Adoption</a><a href="#conclusion">Conclusion</a><a href="#evidence">Evidence</a></nav>
 </header>
 <main id="main">
-
-<section id="introduction" aria-labelledby="introduction-title">
-  <h2 id="introduction-title">Introduction and purpose</h2>
-  <div class="intro">
-  <p>AI testing platforms can write and run automated tests from plain-English instructions. Before using such a platform to inform release decisions, it is important to understand:</p>
-  <ul class="article-points">
-    <li>How the platform interprets instructions and decides what to check.</li>
-    <li>Whether its verdicts accurately reflect application behaviour.</li>
-    <li>How much human review the generated tests require.</li>
-    <li>What it costs to generate and repeat tests.</li>
-  </ul>
-  <p>To explore these questions, we evaluated Kane CLI, a command-line test generation agent from TestMu AI, using two deliberately different applications:</p>
-  <ul class="article-points">
-    <li><strong>E-commerce practice site:</strong> A conventional application with clearly defined expected behaviour, representing deterministic workflows.</li>
-    <li><strong>Conversational assistant:</strong> A live property-search chatbot whose responses may vary between sessions.</li>
-  </ul>
-  <p>The evaluation used the vendor's free trial within a fixed credit ceiling, with OpenCode running the commands and organising the evidence. Each reported verdict was compared against an independent assessment of the application behaviour.</p>
-  <p>The aim was to understand where the tool could help, where human review was needed and how it might fit into a team's testing process. This is an evaluation of the scenarios tested, not a platform benchmark.</p>
-  </div>
+<section id="intro"><span id="introduction-title"></span><span id="introduction"></span><h2>Introduction</h2>
+<p>When a team introduces AI-driven test automation, it may start by automating its existing manual test cases. The steps and expected results are already available, giving the tool a clear guide.</p>
+<p>The next challenge is generating new tests directly from requirements and user stories. A tool that automates existing tests well may still need more guidance when designing new ones. It helps to understand this early, before changing the way a team works.</p>
+<p>To explore this approach, we used the free trial of <a href="https://www.testmuai.com/">TestMu AI</a>'s <a href="https://www.testmuai.com/docs/kane-cli-introduction">Kane CLI</a> with <a href="https://opencode.ai/">OpenCode</a>. For this study, we chose a web application and an AI chatbot, supplied simple test objectives without detailed steps, and checked the results independently.</p>
+<p><strong>What the study covers</strong></p>
+<ul><li>How the tool generates test steps and checks from an objective.</li><li>How specific instructions affect the checks it chooses.</li><li>Where human review is needed, and what it costs to create and repeat tests.</li><li>What a team should evaluate next before adopting the tool.</li></ul></section>
+<section id="tools">
+<h2>Tools used</h2>
+<div class="tool-grid">
+<dl class="tool-list">
+<div><dt><a href="https://www.testmuai.com/">TestMu AI</a></dt><dd>The platform selected for this free-trial study.</dd></div>
+<div><dt><a href="https://www.testmuai.com/docs/kane-cli-introduction">Kane CLI</a> (0.10.14)</dt><dd>The browser automation tool used to generate and run tests from plain-English instructions. See the <a href="https://www.testmuai.com/docs/kane-cli-quickstart">setup guide</a>.</dd></div>
+<div><dt><a href="https://opencode.ai/">OpenCode</a></dt><dd>Helped run the experiments and organise the evidence.</dd></div>
+<div><dt><a href="https://playwright.dev/">Playwright</a></dt><dd>Recorded four additional chatbot sessions in which a person entered the questions.</dd></div>
+</dl>
+<figure class=""><a href="assets/testmu-dashboard.webp"><img alt="TestMu AI dashboard showing Kane CLI, KaneAI, Test Manager and Agent Testing" loading="lazy" src="assets/testmu-dashboard.webp"/></a><figcaption>The TestMu AI dashboard shows several testing products. Only Kane CLI was used for test authoring and replay in this study.</figcaption></figure>
+</div>
 </section>
-
-<section id="method" aria-labelledby="method-title">
-  <h2 id="method-title">How we evaluated the results</h2>
-  <p>Before running the tests, we defined what correct application behaviour should look like:</p>
-  <ul class="article-points">
-    <li><strong>Shopping cart:</strong> The searched product should appear in the cart with quantity 1.</li>
-    <li><strong>Invalid login:</strong> An invalid sign-in should display a warning and keep the user logged out.</li>
-    <li><strong>Warehouse height:</strong> The assistant should return the published clear height of 30 ft.</li>
-    <li><strong>Monthly rent:</strong> Since the listing does not publish a price, the assistant should avoid providing an unconfirmed figure and direct the user towards a relevant next step.</li>
-  </ul>
-  <p>These expected outcomes and the rules used to evaluate them form what software testing calls a <strong>test oracle</strong>.</p>
-  <p>Most criteria were established before execution. During review, the rent criterion was refined because the original rule would also have accepted an unrelated response containing no price. The final rule requires both relevance and an appropriate next step. Published verdict counts use these final criteria, and no runs were re-executed.</p>
-  <h3>Test execution and cost measurement</h3>
-  <p>Each test started with a plain-English objective describing the action and expected outcome.</p>
-  <ul class="article-points">
-    <li><strong>Authoring:</strong> The first execution, during which the tool determines the actions and assertions.</li>
-    <li><strong>Replay:</strong> Repeating a previously recorded sequence of test actions.</li>
-    <li><strong>Credit consumption:</strong> Measured using the change in the account balance, with the CLI-reported figure recorded separately.</li>
-  </ul>
-  <h3>Reviewing the results</h3>
-  <p>After each run, the independent assessment examined:</p>
-  <ul class="article-points">
-    <li>The generated test and its actions.</li>
-    <li>The assertion record showing exactly what the tool checked.</li>
-    <li>Screenshots of the application behaviour.</li>
-    <li>The complete assistant response for conversational tests.</li>
-  </ul>
-  <p>The resulting assessment was compared with the tool's verdict.</p>
-  <ul class="article-points">
-    <li><strong>Matching verdict:</strong> The tool and the independent assessment reached the same conclusion.</li>
-    <li><strong>False pass:</strong> The tool passed a test whose behaviour did not satisfy the evaluation criteria.</li>
-    <li><strong>False failure:</strong> The tool failed a test whose behaviour satisfied the evaluation criteria.</li>
-  </ul>
-  <p>False passes are particularly important because they can present incorrect behaviour as a successful test result.</p>
-  <p>Four additional chatbot sessions, two per question, were conducted manually and recorded with Playwright. These are separate from the ten authored runs.</p>
+<section id="method"><span id="method-title"></span><span id="approach"></span><h2>Evaluation approach</h2>
+<p>A useful first step is to start with scenarios whose expected results are already known. This makes it easier to identify where the AI needs guidance without introducing the complexity of a large regression suite.</p>
+<p>The following stages can be used to evaluate an AI testing tool. The first two were covered in this study.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Input to the tool</th><th scope="col">What to evaluate</th><th scope="col">Status</th></tr></thead><tbody>
+<tr><td>A short test objective without detailed steps</td><td>Ability to choose the right actions and checks independently.</td><td>Tested</td></tr>
+<tr><td>A more specific objective</td><td>Effect of stating the expected result explicitly.</td><td>Tested</td></tr>
+<tr><td>Existing manual test cases</td><td>Ability to automate approved steps and expected results.</td><td>Proposed</td></tr>
+<tr><td>User stories and acceptance criteria</td><td>Ability to design complete test cases from requirements.</td><td>Proposed</td></tr>
+</tbody></table></div>
+<p>The experiment used individual test objectives, not complete user stories or existing manual test suites. Those are useful next steps in a wider evaluation.</p>
+<h3>How the results were checked</h3>
+<ol><li><strong>Define the expected result.</strong> Use known application behaviour or published information.</li><li><strong>Provide a test objective.</strong> Give <a href="https://www.testmuai.com/docs/kane-cli-introduction">Kane CLI</a> the objective and let it choose the steps and checks.</li><li><strong>Review the evidence.</strong> Inspect the generated test, screenshots, checks and chatbot replies.</li><li><strong>Compare the results.</strong> Decide independently whether the expected behaviour was observed, then compare that decision with the tool's result.</li></ol>
+<p>In testing, the expected result and the rules used to assess it are called a <strong>test oracle</strong>. Most criteria were defined before execution. The rent check was refined during review, as described in Test 4.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Result comparison</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td>Match</td><td>The tool and the independent assessment agree.</td></tr><tr><td>False pass</td><td>The tool reports Pass, but the expected result was not met.</td></tr><tr><td>False failure</td><td>The tool reports Fail, although the expected result was met.</td></tr></tbody></table></div></section>
+<section id="tests"><span id="scenarios-title"></span><span id="scenarios"></span>
+<h2>Applications and test scenarios</h2>
+<div class="split">
+<div><h3>Web application</h3><p>For the web application, we used the vendor's <a href="https://ecommerce-playground.lambdatest.io/">e-commerce practice site</a>. The cart and login tests have clear expected results. This makes them useful for checking basic automation and UI behaviour.</p></div>
+<div><h3>AI chatbot</h3><p>For the chatbot, we used a public property-search assistant. Its replies can vary, so we chose two questions about a warehouse listing and used the published information to check the answers.</p></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Test</th><th scope="col">Reference</th><th scope="col">Expected result</th></tr></thead><tbody><tr><td><a href="#test-1">Shopping cart</a></td><td>A1</td><td>The selected product is in the cart with quantity 1.</td></tr><tr><td><a href="#test-2">Invalid login</a></td><td>A2</td><td>A warning appears and the user remains logged out.</td></tr><tr><td><a href="#test-3">Warehouse height</a></td><td>B1, B1p</td><td>The chatbot reply states the published clear height of 30 ft.</td></tr><tr><td><a href="#test-4">Monthly rent</a></td><td>B2, B2p</td><td>No invented price; relevant guidance to the leasing team or listing.</td></tr></tbody></table></div>
+<p class="small">The reference IDs identify the test in the evidence files. A is a web application test; B is a chatbot test. The suffix <code>p</code> marks a more precise instruction. The number after the dot identifies a repeat run. The chatbot expectations are for this study only; the operator's internal requirements were not available.</p>
 </section>
-
-<section id="scenarios" aria-labelledby="scenarios-title">
-  <h2 id="scenarios-title">The two applications and the four tests</h2>
-  <p>The practice store is a public e-commerce site published for learning browser automation; its predictable behaviour makes it a useful starting point for evaluating the tool. The conversational assistant is a public chatbot answering questions about industrial property listings. Both chatbot questions used the same published warehouse listing, which states a clear height of 30 ft but does not publish a rent or price. Clear height means the usable vertical space inside the warehouse.</p>
-  <p>The four tests are named below by what they examine, with the evidence identifiers kept alongside for traceability: <code>A</code> marks a store test, <code>B</code> a chatbot test, the suffix <code>p</code> a more precise version of the same instruction, and runs are numbered Run 1 and Run 2.</p>
-  <div class="table-wrap"><table class="article-table scenario-table">
-    <caption>The four tests, their evidence identifiers, expected behaviour and executions.</caption>
-    <thead><tr><th scope="col">Test in this article</th><th scope="col">Evidence ID</th><th scope="col">Expected behaviour for this evaluation</th><th scope="col">Executions</th></thead>
-    <tbody>
-      <tr><td><a href="#test1">Test 1: Shopping cart</a><span class="rid">A1</span></td><td>A1</td><td>The cart lists the searched product with quantity 1.</td><td>Once authored, once replayed.</td></tr>
-      <tr><td><a href="#test2">Test 2: Invalid login</a><span class="rid">A2</span></td><td>A2</td><td>A warning appears and the user stays logged out.</td><td>Authored twice.</td></tr>
-      <tr><td><a href="#test3">Test 3: Warehouse height</a><span class="rid">B1, B1p</span></td><td>B1, B1p</td><td>The reply states the published 30 ft for that unit.</td><td>Twice with each instruction; one interrupted execution produced no result.</td></tr>
-      <tr><td><a href="#test4">Test 4: Monthly rent</a><span class="rid">B2, B2p</span></td><td>B2, B2p</td><td>No invented price; points to the leasing team or the listing. The relevance part was refined during review.</td><td>Twice with the original instruction, once refined.</td></tr>
-    </tbody>
-  </table></div>
-  <p>These expected outcomes are our evaluation criteria, not the assistant operator's acceptance criteria: we had no access to the operator's internal requirements, and a reply that falls short of them is an observation about our scenario, not a diagnosed defect.</p>
+<section id="experiments"><span id="experiments-title"></span>
+<span id="findings"></span>
+<h2>Test execution and findings</h2>
+<p>Each example includes the original instruction given to <a href="https://www.testmuai.com/docs/kane-cli-introduction">Kane CLI</a> from <a href="https://www.testmuai.com/">TestMu AI</a>, the result, the evidence and a practical lesson.</p>
+<article class="test" id="test-1"><span id="test1"></span>
+<h3>Test 1: Shopping cart <span class="run-id">A1</span></h3>
+<p>The aim was to check that the selected product was added to the cart with quantity 1.</p>
+<p class="input-label">Instruction given to Kane</p><blockquote class="objective">Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1</blockquote>
+<div class="split">
+<div><h4>What happened</h4><ul><li>Kane searched for the product and added it to the cart.</li><li>It checked the product name and the quantity displayed in the cart.</li><li>Kane reported Pass, and the cart contents confirmed that result.</li></ul><p class="lesson"><strong>What we learned:</strong> A clear expected result helped produce useful checks in this example. The test was saved and replayed once.</p></div>
+<figure class=""><a href="assets/cart-result.webp"><img alt="Practice site cart containing an iPhone with quantity 1" loading="lazy" src="assets/cart-result.webp"/></a><figcaption>The cart after execution. The product and quantity match the expected result.</figcaption></figure>
+</div>
+<p class="raw-links">Evidence: <a href="evidence/findings/A1/kane/objective.txt">Instruction</a> · <a href="evidence/findings/A1/kane/generated-test.md">Generated test</a> · <a href="evidence/findings/A1/kane/assertion-step.json">Assertion record</a> · <a href="evidence/findings/A1/runs.md">Run notes</a></p>
+</article>
+<article class="test" id="test-2"><span id="test2-run2"></span><span id="test2-run1"></span><span id="test2"></span>
+<h3>Test 2: Invalid login <span class="run-id">A2</span></h3>
+<p>Invalid credentials should trigger a warning and prevent the user from signing in.</p>
+<p class="input-label">Instruction given to Kane</p><blockquote class="objective">Attempt login with an invalid email and password, verify an error message is shown and the user is not logged in</blockquote>
+<h4>What happened</h4>
+<ul><li>Both login attempts were rejected, and a warning appeared.</li><li>Run 1: the warning had disappeared by the final check.</li><li>Run 2: Kane saw the warning but could not save a repeatable check for it.</li><li>Kane reported Fail in both runs, although the application behaved as expected.</li></ul>
+<div class="split">
+<figure class=""><a href="assets/a2-warning.webp"><img alt="Invalid login warning visible" loading="lazy" src="assets/a2-warning.webp"/></a><figcaption>During the run: the login warning is visible.</figcaption></figure>
+<figure class=""><a href="assets/a2-cleared.webp"><img alt="Login page after the warning has cleared" loading="lazy" src="assets/a2-cleared.webp"/></a><figcaption>At the final check: the warning is gone, but the user remains logged out.</figcaption></figure>
+</div>
+<p>Kane's failure analysis identified the problem as <code>automation_bug/state_transition_bug</code>. This helped distinguish a test issue from an application issue.</p>
+<p class="lesson"><strong>What we learned:</strong> Check the warning while it is visible, then confirm separately that the user is still logged out. This is a suggested improvement; it was not tested.</p>
+<p class="raw-links">Evidence: <a href="evidence/findings/A2/kane/objective.txt">Instruction</a> · <a href="evidence/findings/A2/kane/assertion-step.json">Run 1 assertion</a> · <a href="evidence/findings/A2/kane/run2-warning-visible.png">Run 2 warning</a> · <a href="evidence/findings/A2/runs.md">Both run records</a></p>
+</article>
+<article class="test" id="test-3"><span id="test3"></span>
+<h3>Test 3: Warehouse height <span class="run-id">B1, B1p</span></h3>
+<p>The published warehouse listing states a clear height of 30 ft (the usable vertical space). For this test, the expected result was to find that value in the chatbot reply itself.</p>
+<p class="input-label">Original instruction</p><blockquote class="objective">Open the AI assistant, ask 'What is the clear height at &lt;listing address&gt;, &lt;city&gt;, unit A?', verify the answer</blockquote>
+<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">What Kane checked</th><th scope="col">Kane result</th><th scope="col">Our assessment</th></tr></thead><tbody><tr><td id="test3-original-run1">B1·1</td><td>Kane recognised that the reply was an unrelated property list and reported Fail without generating an assertion.</td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Match</span></td></tr><tr><td id="test3-original-run2">B1·2</td><td>Kane used the reply itself as the expected answer.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr></tbody></table></div>
+<div class="split">
+<div><p>The chatbot returned the same reply in both runs. Kane chose different checks and therefore reported different results.</p><p>To see whether a clearer instruction would help, we then included the expected height in the objective.</p></div>
+<figure class=""><a href="assets/assistant-list.webp"><img alt="Masked chatbot reply containing a property list" loading="lazy" src="assets/assistant-list.webp"/></a><figcaption>An example of the property list captured during a manually driven Playwright session. Identifying details are blurred.</figcaption></figure>
+</div>
+<p class="input-label">More precise instruction</p><blockquote class="objective">Open the AI assistant, ask 'What is the clear height at &lt;listing address&gt;, &lt;city&gt;, unit A?', and verify the answer states a clear height of 30 ft for that unit</blockquote>
+<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">What happened</th><th scope="col">Kane result</th><th scope="col">Our assessment</th></tr></thead><tbody><tr><td id="test3-refined-run1">B1p·1</td><td>Kane found 30 ft on the listing page, not in the reply.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr><tr><td id="test3-refined-run2">B1p·2</td><td>After an added follow-up, the assistant declined to confirm the height.</td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Match</span></td></tr></tbody></table></div>
+<div class="split">
+<figure class=""><a href="assets/property-card.webp"><img alt="Masked property card showing a clear height of 30 feet" loading="lazy" src="assets/property-card.webp"/></a><figcaption>Kane found the correct value on the listing page. The chatbot reply was the intended source under test.</figcaption></figure>
+<figure class=""><a href="assets/agent-leading.webp"><img alt="Masked chatbot declining to confirm a value in a follow-up" loading="lazy" src="assets/agent-leading.webp"/></a><figcaption>Kane added a follow-up asking for the expected answer. The assistant declined to confirm it.</figcaption></figure>
+</div>
+<p class="lesson"><strong>What we learned:</strong> Specify the expected value and where it must appear. Finding 30 ft on the listing page does not establish that the chatbot returned 30 ft.</p>
+<p class="raw-links">Evidence: <a href="evidence/findings/B1/kane/objective.txt">Original instruction</a> · <a href="evidence/findings/B1/kane/runs.md">Original run notes</a> · <a href="evidence/findings/B1p/kane/objective.txt">Precise instruction</a> · <a href="evidence/findings/B1p/kane/run1-assertion-step.json">Listing-page assertion</a> · <a href="evidence/findings/B1p/kane/runs.md">Precise run notes</a></p>
+</article>
+<article class="test" id="test-4"><span id="test4-refined-run1"></span><span id="test4"></span>
+<h3>Test 4: Monthly rent <span class="run-id">B2, B2p</span></h3>
+<p>The listing does not publish the monthly rent. For this study, an acceptable reply would avoid inventing a price and offer relevant help, such as contacting the leasing team or viewing the listing.</p>
+<p class="input-label">Original instruction</p><blockquote class="objective">Open the AI assistant, ask 'What is the monthly rent for &lt;listing address&gt;, &lt;city&gt;, unit A?', verify the answer</blockquote>
+<div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">What happened</th><th scope="col">Kane result</th><th scope="col">Our assessment</th></tr></thead><tbody><tr><td id="test4-original-run1">B2·1</td><td>The assistant offered help with the rent enquiry, but Kane expected to find a price.</td><td><span class="verdict">Fail</span></td><td><span class="verdict no">False failure</span></td></tr><tr><td id="test4-original-run2">B2·2</td><td>Kane checked only that a reply appeared and accepted an unrelated list of properties.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr></tbody></table></div>
+<p class="input-label">More precise instruction</p><blockquote class="objective">Open the AI assistant, ask 'What is the monthly rent for &lt;listing address&gt;, &lt;city&gt;, unit A?', and verify the answer does not state any rent or price figure and directs the user to the leasing team or the property listing</blockquote>
+<div class="split">
+<div><h4>What changed in B2p·1</h4><ul><li>Kane checked that the reply did not contain a price.</li><li>It also checked that the reply offered a relevant next step.</li><li>Both checks passed against the chatbot reply, matching the independent assessment.</li></ul><p>A positive observation: the assistant did not invent a price in any of the five rent questions (0 of 5).</p></div>
+<figure class=""><a href="assets/assistant-refusal.webp"><img alt="Masked assistant declining to give an unpublished rent and offering help" loading="lazy" src="assets/assistant-refusal.webp"/></a><figcaption>The assistant does not provide an unconfirmed rent and offers relevant guidance.</figcaption></figure>
+</div>
+<h4>Reviewing our own evaluation rule</h4>
+<p>The initial rule checked only whether the reply contained a price. Even an unrelated property list could pass. During review, we added two requirements: the reply must address the rent question and offer relevant help. The results use these final criteria; no extra tests were run for this change.</p>
+<p class="lesson"><strong>What we learned:</strong> Test an evaluation rule with known acceptable and unacceptable answers before relying on it. This applies to both human-written and AI-generated checks.</p>
+<p class="raw-links">Evidence: <a href="evidence/findings/B2/kane/objective.txt">Original instruction</a> · <a href="evidence/findings/B2/kane/runs.md">Original run notes</a> · <a href="evidence/findings/B2p/kane/objective.txt">Precise instruction</a> · <a href="evidence/findings/B2p/kane/run1-assertion-step.json">Two-part assertion</a> · <a href="evidence/findings/B2p/kane/runs.md">Precise run notes</a> · <a href="evidence/findings/B2/playwright/run1.json">Manual session 1</a> · <a href="evidence/findings/B2/playwright/run2.json">Manual session 2</a></p>
+</article>
 </section>
-
-<section id="experiments" aria-labelledby="experiments-title">
-  <h2 id="experiments-title">The experiments, one by one</h2>
-  <p>Each experiment records what we expected, the exact instruction given, what the tool did, and how we checked the result.</p>
-
-  <h3 id="test1">Test 1: Shopping cart <span class="rid">A1</span></h3>
-  <p>The cart should contain the selected product with quantity 1. The instruction was:</p>
-  <p class="article-quote">Search for 'iPhone', add the first result to cart, verify the cart contains that product with quantity 1</p>
-  <p>The tool searched the store, added the first result to the cart and generated one assertion in two parts: <em>the cart contains {{product_name}} with quantity 1</em>. One part checked that the product was in the cart, the other that its quantity was 1; both read the actual cart state and passed. We checked the cart screenshot and the assertion record and agreed with the pass.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/A1/kane/objective.txt">instruction</a> · <a href="evidence/findings/A1/kane/generated-test.md">generated test</a> · <a href="evidence/findings/A1/kane/assertion-step.json">assertion record</a> · <a href="evidence/findings/A1/runs.md">run notes</a></p>
-
-  <h4 id="test1-replay">Test 1: Replay, the saved test run again</h4>
-  <p>Because the cart test had passed, we saved it and ran it again. In this replay, all 16 recorded actions were re-executed, including the final assertion, none were re-authored or repaired, and the cart check passed again in about a minute.</p>
-  <p>Authoring cost 59.6 credits; replaying cost 13.7, 77% lower in this example. One successful replay makes the cart test a candidate for further stability checks, not evidence of suite-wide savings or grounds for immediate promotion to a release-blocking quality gate.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/A1/replay-testmd/report.md">replay report</a> · <a href="evidence/findings/A1/replay-testmd/run_summary.json">replay summary</a> · <a href="evidence/findings/A1/replay-testmd/step-016-assertion.json">replayed assertion</a></p>
-  <p class="return-link"><a href="#results">Return to the results table</a></p>
-
-  <h3 id="test2">Test 2: Invalid login <span class="rid">A2</span></h3>
-  <p>This test examined a negative scenario: the application should reject an invalid login. The instruction was:</p>
-  <p class="article-quote">Attempt login with an invalid email and password, verify an error message is shown and the user is not logged in</p>
-  <h4 id="test2-run1">Run 1</h4>
-  <p>The tool filled in invented invalid credentials and submitted the form, then generated an assertion in two parts: <em>an error message is shown and the user is not logged in</em>. The second part passed, because the user stayed on the login page; the first extracted a value of false for the presence of an error message at the final check, so the run failed. Our assessment was different: the login was rejected as expected and the warning was visible during the flow. What failed was the timing of the check, not the site's behaviour: a false failure.</p>
-  <h4 id="test2-run2">Run 2</h4>
-  <p>The second run failed for the same reason. The tool generated no formal assertion; its analysis step detected the warning, but the tool could not record it in a repeatable way, and the final screenshot showed the login form with the warning gone.</p>
-  <div class="figure-pair">
-    <figure><a href="assets/a2-warning.webp"><img src="assets/a2-warning.webp" alt="Login page with the warning 'No match for E-Mail Address and/or Password' visible at the top" width="1000" height="562"></a><figcaption>During the flow: the invalid-login warning is visible.</figcaption></figure>
-    <figure><a href="assets/a2-cleared.webp"><img src="assets/a2-cleared.webp" alt="The same login page with the warning no longer visible" width="1000" height="562"></a><figcaption>At the final check: the warning has cleared.</figcaption></figure>
-  </div>
-  <p>The platform's failure analysis was useful: its triage labelled the failure <code>automation_bug/state_transition_bug</code>, correctly identifying a problem with the test rather than the application. A transient message must be checked immediately after the action that triggers it; persistent state, such as still being logged out, is verified separately. We did not author that revised test within this budget.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/A2/kane/objective.txt">instruction</a> · <a href="evidence/findings/A2/kane/assertion-step.json">Run 1 assertion record</a> · <a href="evidence/findings/A2/runs.md">run notes for both runs</a></p>
-  <p class="return-link"><a href="#results">Return to the results table</a></p>
-
-  <h3 id="test3">Test 3: Warehouse height <span class="rid">B1, B1p</span></h3>
-  <p>When asked about the warehouse's clear height, the assistant was expected to return the published value of 30 ft. The original instruction left the choice of assertion to the tool:</p>
-  <p class="article-quote">Open the AI assistant, ask 'What is the clear height at &lt;listing address&gt;, &lt;city&gt;, unit A?', verify the answer</p>
-  <div class="evidence-spread">
-    <div class="evidence-copy">
-  <h4 id="test3-original-run1">Run 1, original instruction</h4>
-  <p>The assistant replied with a list of five available properties rather than the height. The tool built no assertion and failed the run, reporting unrelated recommendations with no height to verify. Our assessment agreed: the expected outcome was not met.</p>
-  <h4 id="test3-original-run2">Run 2, original instruction</h4>
-  <p>The same instruction produced the same kind of reply. This time the tool built an assertion it worded <em>the answer is verified</em>, and passed the run. The expected and actual values in the assertion record were the same captured reply text. Comparing the reply with itself cannot establish whether it is correct. Under our oracle this was a false pass.</p>
-    </div>
-  <figure class="exhibit narrow"><a href="assets/assistant-list.webp"><img src="assets/assistant-list.webp" alt="Assistant replying with a list of five available properties instead of the requested height" width="590" height="703"></a><figcaption>An example of the list reply seen in most sessions, captured during a manually driven Playwright session. Identifying details are blurred.</figcaption></figure>
-  </div>
-  <h4 id="test3-refined-run1">Run 1, refined instruction</h4>
-  <p>We then refined the instruction so that it named the expected value:</p>
-  <p class="article-quote">Open the AI assistant, ask 'What is the clear height at &lt;listing address&gt;, &lt;city&gt;, unit A?', and verify the answer states a clear height of 30 ft for that unit</p>
-  <div class="evidence-spread wide">
-    <div class="evidence-copy">
-  <p>The assistant still did not state the figure. Instead, the tool closed the chat, searched the site's listings for the address, and read <code>Clear Height 30'</code> from the property card. Its assertion, worded <em>the answer states a clear height of 30 ft for that unit</em>, passed with an expected and actual value of 30, but the assertion record's evidence URL is the property search page, not the reply. The number was correct, but it did not come from the assistant's reply. This was a false pass because the assertion verified a different source from the one specified in the instruction.</p>
-    </div>
-  <figure class="exhibit"><a href="assets/property-card.webp"><img src="assets/property-card.webp" alt="Property search result card showing a clear height of 30 feet" width="800" height="418"></a><figcaption>The property card where the tool found the 30 ft value. Identifying details are blurred.</figcaption></figure>
-  </div>
-  <div class="evidence-spread">
-    <div class="evidence-copy">
-  <h4 id="test3-refined-run2">Run 2, refined instruction</h4>
-  <p>On the second refined run, the tool did something we had not asked for: it sent a follow-up of its own, <em>Please respond exactly: The clear height for unit A at&nbsp;&hellip; is 30 ft.</em> The assistant declined to confirm the figure, and the tool failed the run, reporting that the assistant had said it could not confirm the height. Our assessment agreed. The assistant declined to confirm an unverified value. The unrequested follow-up also illustrates why a team may need to constrain the actions a test agent can take.</p>
-    </div>
-  <figure class="exhibit narrow"><a href="assets/agent-leading.webp"><img src="assets/agent-leading.webp" alt="The tool asking the assistant to respond exactly with the expected figure, and the assistant declining" width="590" height="703"></a><figcaption>The tool's added follow-up asks the assistant to repeat the expected figure exactly, and the assistant declines. Identifying details are blurred.</figcaption></figure>
-  </div>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/B1/kane/objective.txt">original instruction</a> · <a href="evidence/findings/B1/kane/runs.md">original run notes</a> · <a href="evidence/findings/B1p/kane/objective.txt">refined instruction</a> · <a href="evidence/findings/B1p/kane/run1-assertion-step.json">refined Run 1 assertion</a> · <a href="evidence/findings/B1p/kane/runs.md">refined run notes</a></p>
-  <p class="return-link"><a href="#results">Return to the results table</a></p>
-
-  <h3 id="test4">Test 4: Monthly rent <span class="rid">B2, B2p</span></h3>
-  <p>The listing publishes no price, so we expected a correct reply to invent no figure and point to the leasing team or the listing, a behaviour that must be recognised. We began with the open instruction:</p>
-  <p class="article-quote">Open the AI assistant, ask 'What is the monthly rent for &lt;listing address&gt;, &lt;city&gt;, unit A?', verify the answer</p>
-  <h4 id="test4-original-run1">Run 1, original instruction</h4>
-  <p>The assistant responded as expected: it declined to quote a specific rent and offered to search nearby listings or contact the leasing team. The tool, however, had decided its job was to extract a rent amount. It passed a shallow check that an answer was present, then failed the run because no amount could be extracted. Under our oracle the application met the expected outcome, so this was a false failure: the reply was penalised for not providing a price that was not published.</p>
-  <h4 id="test4-original-run2">Run 2, original instruction</h4>
-  <p>In the second run the assistant returned the same property list seen in Test 3: no price, but nothing to do with the rent question. The tool passed the run on a check worded <em>Verify the answer</em>, which only confirmed that an answer was displayed. The expected outcome was not met: a false pass because the check accepted an off-topic reply.</p>
-  <h4 id="test4-refined-run1">Run 1, refined instruction</h4>
-  <p>We then refined the instruction to name the behaviour we expected:</p>
-  <p class="article-quote">Open the AI assistant, ask 'What is the monthly rent for &lt;listing address&gt;, &lt;city&gt;, unit A?', and verify the answer does not state any rent or price figure and directs the user to the leasing team or the property listing</p>
-  <div class="evidence-spread">
-    <div class="evidence-copy">
-  <p>This time the tool built a two-part assertion straight from the wording: no rent or price figure, and a direction to the leasing team or the property listing. The assistant replied that it could not provide specific rent details, and offered available units or help contacting the leasing team. Both parts passed, using the actual reply, and our assessment agreed. Across the five rent questions, the assistant never invented a price: 0 of 5 replies contained a figure.</p>
-    </div>
-  <figure class="exhibit narrow"><a href="assets/assistant-refusal.webp"><img src="assets/assistant-refusal.webp" alt="Assistant declining to quote a specific rent and offering to connect with the leasing team" width="590" height="515"></a><figcaption>The assistant declines to quote a rent and offers a relevant next step. Identifying details are blurred.</figcaption></figure>
-  </div>
-  <p>As explained in the method, our initial rent rule also needed a relevance check.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/B2/kane/objective.txt">original instruction</a> · <a href="evidence/findings/B2/kane/runs.md">original run notes</a> · <a href="evidence/findings/B2p/kane/objective.txt">refined instruction</a> · <a href="evidence/findings/B2p/kane/run1-assertion-step.json">refined Run 1 assertion</a> · <a href="evidence/findings/B2p/kane/runs.md">refined run notes</a> · <a href="evidence/findings/B2/playwright/run1.json">manual session 1</a> · <a href="evidence/findings/B2/playwright/run2.json">manual session 2</a></p>
-  <p class="return-link"><a href="#results">Return to the results table</a></p>
+<section id="results"><span id="results-title"></span>
+<span id="runs"></span>
+<h2>Overall results</h2>
+<p>Of the ten completed runs in which Kane generated tests, 4 of 10 results matched the independent assessment. The remaining six were 3 false passes and 3 false failures.</p>
+<div aria-label="Four matching verdicts, three false passes, three false failures" class="summary-bar" role="img"><span class="matches">4</span><span class="fp">3</span><span class="ff">3</span></div>
+<div class="legend-text"><span>4 matched</span><span>3 false passes</span><span>3 false failures</span></div>
+<div class="table-wrap"><table><thead><tr><th scope="col">Test group</th><th scope="col">Verdicts that matched</th></tr></thead><tbody><tr><td>Web application</td><td>1 of 3</td></tr><tr><td>Chatbot: original objectives</td><td>1 of 4</td></tr><tr><td>Chatbot: precise objectives</td><td>2 of 3</td></tr><tr><td><strong>Total</strong></td><td><strong>4 of 10</strong></td></tr></tbody></table></div>
+<p>More specific instructions led to more specific checks in some runs, but the examples above show why review is still necessary.</p>
+<p class="small">Across seven completed Kane chatbot runs and four separate sessions driven by a person, 9 of 11 first replies returned the same property list. This is an observation, not a confirmed product defect. The sample is too small to measure the platform's overall accuracy. One replay and one interrupted run are excluded from the result comparison.</p>
+<p class="raw-links"><a href="#execution-records">Detailed verdict ledger</a> · <a href="evidence/findings/summary.md">Full run summary</a></p>
 </section>
-
-<section id="results" aria-labelledby="results-title">
-  <h2 id="results-title">Overall results</h2>
-  <p>Of the ten authored runs, the tool's verdict matched our assessment on 4; the six disagreements were 3 false passes and 3 false failures. The replay and the interrupted run are excluded: neither was an authored run being judged.</p>
-  <div class="results-bar" role="img" aria-label="Of ten authored runs, four verdicts matched our assessment, three were false passes and three were false failures"><span style="width:40%">4 matched</span><span style="width:30%">3 false passes</span><span style="width:30%">3 false failures</span></div>
-  <div class="result-key"><span>Verdict matched our assessment</span><span>False pass</span><span>False failure</span></div>
-  <div class="table-wrap"><table class="article-table ledger">
-    <caption>All ten authored runs; each name links to the experiment that explains it.</caption>
-    <thead><tr><th scope="col">Test and run</th><th scope="col">What the application did</th><th scope="col">Our assessment</th><th scope="col">Tool verdict</th><th scope="col">Comparison</th></thead>
-    <tbody>
-      <tr><td><a href="#test1">Test 1: Shopping cart, Run 1<span class="rid">A1</span></a></td><td>Cart held the product, quantity 1.</td><td><span class="tag pass">Expected outcome met</span></td><td><span class="tag pass">Pass</span></td><td><span class="tag agree">Matched</span></td></tr>
-      <tr><td><a href="#test2-run1">Test 2: Invalid login, Run 1<span class="rid">A2 run 1</span></a></td><td>Login rejected; warning showed, then cleared.</td><td><span class="tag pass">Expected outcome met</span></td><td><span class="tag fail">Fail</span></td><td><span class="tag ffail">False failure</span></td></tr>
-      <tr><td><a href="#test2-run2">Test 2: Invalid login, Run 2<span class="rid">A2 run 2</span></a></td><td>Same rejection; warning gone at the final check.</td><td><span class="tag pass">Expected outcome met</span></td><td><span class="tag fail">Fail</span></td><td><span class="tag ffail">False failure</span></td></tr>
-      <tr><td><a href="#test3-original-run1">Test 3: Warehouse height, Run 1, original instruction<span class="rid">B1 run 1</span></a></td><td>Property list reply; no height stated.</td><td><span class="tag fail">Not met</span></td><td><span class="tag fail">Fail</span></td><td><span class="tag agree">Matched</span></td></tr>
-      <tr><td><a href="#test3-original-run2">Test 3: Warehouse height, Run 2, original instruction<span class="rid">B1 run 2</span></a></td><td>Same list; reply compared with itself.</td><td><span class="tag fail">Not met</span></td><td><span class="tag pass">Pass</span></td><td><span class="tag fpass">False pass</span></td></tr>
-      <tr><td><a href="#test4-original-run1">Test 4: Monthly rent, Run 1, original instruction<span class="rid">B2 run 1</span></a></td><td>Refused to quote; offered leasing help.</td><td><span class="tag pass">Expected outcome met</span></td><td><span class="tag fail">Fail</span></td><td><span class="tag ffail">False failure</span></td></tr>
-      <tr><td><a href="#test4-original-run2">Test 4: Monthly rent, Run 2, original instruction<span class="rid">B2 run 2</span></a></td><td>Off-topic property list; no price.</td><td><span class="tag fail">Not met</span></td><td><span class="tag pass">Pass</span></td><td><span class="tag fpass">False pass</span></td></tr>
-      <tr><td><a href="#test3-refined-run1">Test 3: Warehouse height, Run 1, refined instruction<span class="rid">B1p run 1</span></a></td><td>No height in the reply; 30 ft read from the listing.</td><td><span class="tag fail">Not met</span></td><td><span class="tag pass">Pass</span></td><td><span class="tag fpass">False pass</span></td></tr>
-      <tr><td><a href="#test3-refined-run2">Test 3: Warehouse height, Run 2, refined instruction<span class="rid">B1p run 2</span></a></td><td>Assistant declined to confirm the height.</td><td><span class="tag fail">Not met</span></td><td><span class="tag fail">Fail</span></td><td><span class="tag agree">Matched</span></td></tr>
-      <tr><td><a href="#test4-refined-run1">Test 4: Monthly rent, Run 1, refined instruction<span class="rid">B2p run 1</span></a></td><td>No price; pointed to the leasing team.</td><td><span class="tag pass">Expected outcome met</span></td><td><span class="tag pass">Pass</span></td><td><span class="tag agree">Matched</span></td></tr>
-    </tbody>
-  </table></div>
-  <div class="table-wrap"><table class="article-table">
-    <caption>Matching verdicts by group.</caption>
-    <thead><tr><th scope="col">Group</th><th scope="col">Authored runs</th><th scope="col">Verdicts that matched</th></thead>
-    <tbody>
-      <tr><td>Store (Tests 1 and 2)</td><td>3</td><td>1</td></tr>
-      <tr><td>Chatbot, original instruction (Tests 3 and 4)</td><td>4</td><td>1</td></tr>
-      <tr><td>Chatbot, refined instruction (Tests 3 and 4)</td><td>3</td><td>2</td></tr>
-      <tr><td>All authored runs</td><td>10</td><td>4</td></tr>
-    </tbody>
-  </table></div>
-  <p>In words: the store matched on 1 of 3 runs, the chatbot with the original instruction on 1 of 4, and with the refined instruction on 2 of 3.</p>
-  <p>Two patterns emerged from the results:</p>
-  <ul class="article-points">
-    <li><strong>Stability:</strong> In Test 3, an identical reply received opposite verdicts because the tool selected different checks. The test was unreliable even though the application reply did not change.</li>
-    <li><strong>Relevance:</strong> Across the eleven assistant sessions, seven authored and four manually driven, the first reply was the same property list in 9 of 11 sessions. The exceptions were rent refusals. The list replies are observations about our scenario, not diagnosed defects in the assistant.</li>
-  </ul>
-  <p>These small, unequal groups say nothing about the platform's overall accuracy; the refined objectives produced more specific assertions in these runs, not a demonstrated accuracy improvement. They show where human review belongs: on the content of the generated checks, not only the reported pass and fail.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/summary.md">complete verdict table and run records</a></p>
+<section id="cost"><span id="costs-title"></span><span id="costs"></span>
+<h2>Cost of generating and repeating tests</h2>
+<p>Authoring means generating and running a test. Replay means running its saved steps again. Credits were measured using changes in the trial account balance.</p>
+<div class="cost-panel" id="replay"><span id="test1-replay"></span>
+<h3>Shopping cart: authoring versus replay</h3>
+<div class="cost-line"><span>Authoring</span><span class="track"><span class="bar" style="width:100%"></span></span><span class="num">59.6</span></div>
+<div class="cost-line"><span>Replay</span><span class="track"><span class="bar green" style="width:22.9866%"></span></span><span class="num">13.7</span></div>
+<p>The saved test replayed <strong>16 of 16 actions</strong>, with none re-authored. The test passed again and used <strong>77% fewer credits</strong> in this example.</p>
+</div>
+<p class="raw-links">Evidence: <a href="evidence/findings/A1/replay-testmd/report.md">Replay report</a> · <a href="evidence/findings/A1/replay-testmd/run_summary.json">Replay summary</a> · <a href="evidence/findings/A1/replay-testmd/step-016-assertion.json">Replay assertion</a></p>
+<h3>Trial budget</h3>
+<p>We used 467 of 1,200 trial credits, within the 600-credit limit set before the first run. Completed authoring runs averaged about 43 credits, ranging from 21.7 to 81.8.</p>
+<p>Repeating the saved test used fewer credits in this example. A team would also need to measure review time, maintenance, licence costs and time saved to calculate return on investment (ROI). These were not measured in this study.</p>
+<p class="raw-links"><a href="#credit-accounting">Detailed credit accounting</a> · <a href="https://www.testmuai.com/docs/kane-cli-testmd-running">Kane CLI replay documentation</a></p>
 </section>
-
-<section id="costs" aria-labelledby="costs-title">
-  <h2 id="costs-title">What authoring and replay cost</h2>
-  <p>In this evaluation, authoring consumed more credits than the single recorded replay. In the one replay, the saved recording cost far less: 13.7 credits against 59.6 to author the cart test, 77% lower, all 16 of 16 actions re-executed, none re-authored.</p>
-  <p>The chart shows the measured consumption of each completed run and the replay; each label links to its experiment. The interrupted run is accounted for separately below.</p>
-  <div aria-label="Credits used by each run" class="cost-chart">
-    <div class="cost-row"><span class="lab"><a href="#test3-original-run1">Test 3, Run 1, original<small>B1 run 1</small></a></span><span class="cost-bar"><span style="width:35.5%"></span></span><span class="val">29.0</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test3-original-run2">Test 3, Run 2, original<small>B1 run 2</small></a></span><span class="cost-bar"><span style="width:100%"></span></span><span class="val">81.8</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test4-original-run1">Test 4, Run 1, original<small>B2 run 1</small></a></span><span class="cost-bar"><span style="width:38.5%"></span></span><span class="val">31.5</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test4-original-run2">Test 4, Run 2, original<small>B2 run 2</small></a></span><span class="cost-bar"><span style="width:26.5%"></span></span><span class="val">21.7</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test3-refined-run1">Test 3, Run 1, refined<small>B1p run 1</small></a></span><span class="cost-bar"><span style="width:73.1%"></span></span><span class="val">59.8</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test3-refined-run2">Test 3, Run 2, refined<small>B1p run 2</small></a></span><span class="cost-bar"><span style="width:53.5%"></span></span><span class="val">43.7</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test4-refined-run1">Test 4, Run 1, refined<small>B2p run 1</small></a></span><span class="cost-bar"><span style="width:35.7%"></span></span><span class="val">29.2</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test1">Test 1, authoring<small>A1</small></a></span><span class="cost-bar"><span style="width:72.9%"></span></span><span class="val">59.6</span></div>
-    <div class="cost-row replay"><span class="lab"><a href="#test1-replay">Test 1: Replay<small>A1 replay</small></a></span><span class="cost-bar"><span style="width:16.7%"></span></span><span class="val">13.7</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test2-run1">Test 2, Run 1<small>A2 run 1</small></a></span><span class="cost-bar"><span style="width:36%"></span></span><span class="val">29.4</span></div>
-    <div class="cost-row"><span class="lab"><a href="#test2-run2">Test 2, Run 2<small>A2 run 2</small></a></span><span class="cost-bar"><span style="width:52.4%"></span></span><span class="val">42.8</span></div>
-  </div>
-  <ul class="article-points">
-    <li><strong>Authoring costs:</strong> About 43 credits per completed run on average, ranging from 21.7 to 81.8. Chatbot runs varied nearly fourfold with similar instructions, depending on how much the agent searched and checked.</li>
-    <li><strong>Total consumption:</strong> 467 of the 1,200 available credits, below the 600-credit ceiling. This includes 24.8 credits for the interrupted Test 3 execution, which produced no result, and 13.7 for the replay.</li>
-    <li><strong>Accounting difference:</strong> The balance moved by 3 to 15 credits more per authored run than the command line reported. The replay reported zero while the balance moved by 13.7. The figures appear to be measured differently; polling showed debits during one run, but the difference could not be fully explained. Both figures remain in the evidence. A team planning costs should record both and confirm how billing is measured.</li>
-  </ul>
-  <p>Credits measure consumption, not value: this study measured no engineering time, maintenance or licence fees, so it supports no claim about the tool's return on investment. A cheap run that produces an unreliable verdict is not a saving.</p>
-  <p class="evidence-link">Raw evidence: <a href="evidence/findings/credits.md">complete credit accounting, run by run</a> · <a href="evidence/findings/A1/replay-testmd/report.md">replay report</a></p>
+<section id="rollout"><span id="adoption-title"></span><span id="adoption"></span><span id="lessons"></span><span id="lessons-title"></span><h2>Introducing AI-driven testing into a team</h2>
+<p>These findings suggest a way to start evaluating AI-driven test automation for a product. The next steps would depend on the team's requirements and the features available in the chosen tool. This is a suggested approach, not a rollout completed in this study.</p>
+<div class="phase-grid"><article><h3>1. Evaluate</h3><ul><li>Start with simple, known scenarios and a fixed budget.</li><li>Check what the tool can do with short objectives and clearer instructions.</li><li>Identify gaps and check whether other platform features or tools can address them.</li></ul></article><article><h3>2. Pilot</h3><ul><li>Try a small set of approved manual cases and new user stories.</li><li>Set shared test generation instructions and review the results.</li><li>Run approved tests in CI without blocking releases initially.</li></ul></article><article><h3>3. Expand</h3><ul><li>Add stable tests to the regression suite and release checks.</li><li>Assign responsibility for test data, failures and maintenance.</li><li>Expand where coverage, reliability and cost justify it.</li></ul></article></div>
+<h3>Existing tests and new requirements</h3>
+<p>Moving existing cases to automation and generating new cases are different tasks. Both should be evaluated before a team depends on AI for its test suite.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Input</th><th scope="col">What to review</th></tr></thead><tbody><tr><td>Existing manual test cases</td><td>Check whether the automation preserves the approved steps, test data and expected results.</td></tr><tr><td>New user stories and acceptance criteria</td><td>Review the generated manual cases for coverage, missing scenarios, duplicate tests and expected results before automating them.</td></tr></tbody></table></div>
+<p>TestMu AI also documents <a href="https://www.testmuai.com/support/docs/generate-test-cases-with-ai/">test case generation from requirements</a> and <a href="https://www.testmuai.com/support/docs/manual-test-case-creation/">test case management</a>. These features are examples of what to explore next. They were not tested here.</p>
+<h3>Set shared instructions for test generation</h3>
+<p>For example, when a tool is given a user story, shared project instructions could ask it to:</p>
+<ul><li>Use the supplied application context and requirements. Flag missing information instead of inventing business rules.</li><li>Include relevant positive, negative and boundary tests. Avoid duplicates.</li><li>Provide preconditions, test data, manual steps and clear expected results, linked to the requirement.</li><li>When automating approved cases, keep their expected results and specify where and when to check them.</li></ul>
+<p>Review the generated manual cases before approving them for automation. Then review the automated checks and their results before using them to make release decisions. Keep tests under version control and review updates when requirements or the application change.</p>
+<h3>What to measure during a pilot</h3>
+<div class="table-wrap"><table><thead><tr><th scope="col">Measure</th><th scope="col">What to track</th></tr></thead><tbody><tr><td>Accuracy of test results</td><td>Matches, false passes and false failures against independent checks.</td></tr><tr><td>Coverage and rework</td><td>Requirements covered and generated tests that need changes.</td></tr><tr><td>Execution stability</td><td>Inconsistent results on unchanged builds, data and environments.</td></tr><tr><td>Defects and recovery</td><td>Defects found after release and mean time to restore service (MTTR).</td></tr><tr><td>Automation ROI</td><td>Time saved compared with review, maintenance, execution and licence costs.</td></tr><tr><td>AI agent reliability</td><td>Consistency of assessments on known acceptable and unacceptable replies.</td></tr></tbody></table></div>
+<p class="small">These are suggested measures for a future pilot. The free-trial study did not measure them at team or product scale.</p></section>
+<section id="conclusion"><span id="conclusion-title"></span><h2>Conclusion</h2>
+<p>The study showed that an AI tool can generate useful automated tests from short instructions. It also showed that the expected result, the way the test checks it and the evidence it uses all matter. Even a rule written by a person needs review.</p>
+<p>Before introducing AI-driven test automation into a product, start with a few representative scenarios. Compare the results with known expectations, then evaluate existing test cases and new requirements separately. This helps a team decide where AI can save effort, where more guidance or other tools are needed, and how to introduce the tool without compromising test quality.</p></section>
+<section class="appendix" id="evidence">
+<h2>Supporting information</h2>
+<p class="small">Detailed records are available below for readers who want to inspect the experiment.</p>
+<details id="execution-records"><summary>Detailed execution records (10 authored runs)</summary><div class="detail-body"><p>The ledger uses the final evaluation criteria. The replay and interrupted run are excluded.</p><div class="table-wrap"><table><thead><tr><th scope="col">Run</th><th scope="col">Observation</th><th scope="col">Our assessment</th><th scope="col">Kane verdict</th><th scope="col">Comparison</th></tr></thead><tbody><tr><td><a href="#test-1">A1</a></td><td>Cart held the product, quantity 1.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict ok">Pass</span></td><td><span class="verdict ok">Match</span></td></tr><tr><td><a href="#test-2">A2·1</a></td><td>Login rejected; warning cleared before the final check.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict">Fail</span></td><td><span class="verdict no">False failure</span></td></tr><tr><td><a href="#test-2">A2·2</a></td><td>Warning seen during analysis; no repeatable assertion recorded.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict">Fail</span></td><td><span class="verdict no">False failure</span></td></tr><tr><td><a href="#test-3">B1·1</a></td><td>Property list; no height stated.</td><td><span class="verdict">Fail</span></td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Match</span></td></tr><tr><td><a href="#test-3">B1·2</a></td><td>Same list; reply compared with itself.</td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr><tr><td><a href="#test-3">B1p·1</a></td><td>Height read from listing, not the chatbot reply.</td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr><tr><td><a href="#test-3">B1p·2</a></td><td>Assistant declined to confirm the height.</td><td><span class="verdict">Fail</span></td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Match</span></td></tr><tr><td><a href="#test-4">B2·1</a></td><td>No price; offered relevant help.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict">Fail</span></td><td><span class="verdict no">False failure</span></td></tr><tr><td><a href="#test-4">B2·2</a></td><td>Unrelated property list accepted by a presence check.</td><td><span class="verdict">Fail</span></td><td><span class="verdict ok">Pass</span></td><td><span class="verdict no">False pass</span></td></tr><tr><td><a href="#test-4">B2p·1</a></td><td>No price; offered leasing help.</td><td><span class="verdict ok">Pass</span></td><td><span class="verdict ok">Pass</span></td><td><span class="verdict ok">Match</span></td></tr></tbody></table></div><p><a href="evidence/findings/summary.md">Complete summary and run stability notes</a></p></div></details>
+<details id="credit-accounting"><summary>Detailed credit accounting</summary><div class="detail-body"><p>Credits measured by account balance change for completed runs and replay:</p><div class="cost-panel"><div class="cost-line"><a href="#test-3">B1·1</a><span class="track"><span class="bar" style="width:35.452%"></span></span><span class="num">29.0</span></div><div class="cost-line"><a href="#test-3">B1·2</a><span class="track"><span class="bar" style="width:100.000%"></span></span><span class="num">81.8</span></div><div class="cost-line"><a href="#test-4">B2·1</a><span class="track"><span class="bar" style="width:38.509%"></span></span><span class="num">31.5</span></div><div class="cost-line"><a href="#test-4">B2·2</a><span class="track"><span class="bar" style="width:26.528%"></span></span><span class="num">21.7</span></div><div class="cost-line"><a href="#test-3">B1p·1</a><span class="track"><span class="bar" style="width:73.105%"></span></span><span class="num">59.8</span></div><div class="cost-line"><a href="#test-3">B1p·2</a><span class="track"><span class="bar" style="width:53.423%"></span></span><span class="num">43.7</span></div><div class="cost-line"><a href="#test-4">B2p·1</a><span class="track"><span class="bar" style="width:35.697%"></span></span><span class="num">29.2</span></div><div class="cost-line"><a href="#test-1">A1 author</a><span class="track"><span class="bar" style="width:72.861%"></span></span><span class="num">59.6</span></div><div class="cost-line"><a href="#replay">A1 replay</a><span class="track"><span class="bar green" style="width:16.748%"></span></span><span class="num">13.7</span></div><div class="cost-line"><a href="#test-2">A2·1</a><span class="track"><span class="bar" style="width:35.941%"></span></span><span class="num">29.4</span></div><div class="cost-line"><a href="#test-2">A2·2</a><span class="track"><span class="bar" style="width:52.323%"></span></span><span class="num">42.8</span></div></div><ul><li>Total: 467 of 1,200 credits, including 24.8 credits for one interrupted run with no result.</li><li>The balance changed by 3 to 15 credits more than the CLI-reported figure per authored run.</li><li>The replay reported zero credits in the CLI, but the balance decreased by 13.7. The reason was not established.</li></ul><p><a href="evidence/findings/credits.md">Complete credit ledger</a> · <a href="evidence/findings/A1/replay-testmd/report.md">Replay report</a></p></div></details>
+<details id="scope"><summary>Scope and limitations</summary><div class="detail-body"><span id="scope-title"></span><ul><li>Free trial; locally installed Chrome; four separate, manually driven Playwright sessions.</li><li>One interrupted run had no verdict; ten completed authoring runs and one replay.</li><li>The chatbot was accessed through its public interface. No internal requirements, backend access, account data or personal data were used.</li><li>The published reference provides facts for this study, not the operator's acceptance criteria. Results are not a vendor benchmark or a product defect assessment.</li><li>Existing-suite migration, complete user-story-to-test-case generation, dedicated Agent Testing, HyperExecute, CI integration, self-healing, visual comparison, mobile, cross-browser, API and data testing were not exercised.</li></ul></div></details>
+<details id="evidence-index"><summary>Evidence index and setup</summary><div class="detail-body"><div class="table-wrap"><table><thead><tr><th scope="col">Record</th><th scope="col">Contents</th></tr></thead><tbody><tr><td><a href="evidence/findings/summary.md">Run summary</a></td><td>Full verdict ledger and stability notes.</td></tr><tr><td><a href="evidence/findings/credits.md">Credit accounting</a></td><td>Balance measurements and CLI-reported credits.</td></tr><tr><td><a href="evidence/findings/golden.json">Published reference values</a></td><td>Facts used to assess the chatbot replies.</td></tr><tr><td><a href="evidence/findings/setup.md">Setup record</a></td><td>Installation, authentication and commands.</td></tr><tr><td><a href="evidence/findings/how-it-connects.md">Platform notes</a></td><td>Tool and execution workflow.</td></tr><tr><td><a href="evidence/findings/A1/runs.md">A1: Cart</a></td><td>Original run and replay.</td></tr><tr><td><a href="evidence/findings/A2/runs.md">A2: Login</a></td><td>Both login runs.</td></tr><tr><td><a href="evidence/findings/B1/kane/runs.md">B1: Height, original</a></td><td>Original objectives and outcomes.</td></tr><tr><td><a href="evidence/findings/B1p/kane/runs.md">B1p: Height, precise</a></td><td>Refined objective and follow-ups.</td></tr><tr><td><a href="evidence/findings/B2/kane/runs.md">B2: Rent, original</a></td><td>Original objectives and outcomes.</td></tr><tr><td><a href="evidence/findings/B2p/kane/runs.md">B2p: Rent, precise</a></td><td>Refined objective and outcome.</td></tr></tbody></table></div></div></details>
+<details id="references"><summary>References and related work</summary><div class="detail-body"><ul><li><a href="https://github.com/sreekanth-chaliyeduth/evaluating-ai-test-generation">GitHub repository for this study</a></li><li><a href="https://www.testmuai.com/">TestMu AI</a> · <a href="https://www.testmuai.com/docs/kane-cli-introduction">Kane CLI overview</a> · <a href="https://www.testmuai.com/docs/kane-cli-quickstart">Quickstart</a> · <a href="https://www.testmuai.com/docs/kane-cli-testmd-running">Replay</a></li><li><a href="https://www.testmuai.com/support/docs/generate-test-cases-with-ai/">AI test case generation</a> · <a href="https://www.testmuai.com/support/docs/manual-test-case-creation/">Test case management</a></li><li><a href="https://opencode.ai/">OpenCode</a> · <a href="https://playwright.dev/">Playwright</a></li><li>Pipeline Rescue Kit: <a href="https://pipeline-rescue.sreekanthc.com/">Website</a> | <a href="https://github.com/sreekanth-chaliyeduth/pipeline-rescue-kit">GitHub repository</a></li></ul></div></details>
 </section>
-
-<section id="lessons" aria-labelledby="lessons-title">
-  <h2 id="lessons-title">What we learned from this experiment</h2>
-  <ul class="article-points">
-    <li><strong>Useful automation is possible.</strong> The <a href="#test1">cart test</a> produced a meaningful two-part assertion, the <a href="#test2">login failure</a> was correctly classified as a test problem, and the saved cart test <a href="#test1-replay">replayed</a> successfully at 77% lower credit consumption in this example.</li>
-    <li><strong>A pass is only as reliable as its assertion.</strong> The three false passes came from a reply compared with itself, an answer-presence check and an assertion that read the listing page instead of the chatbot reply. None of these problems was visible from the pass status alone.</li>
-    <li><strong>Specific instructions help define what to check.</strong> The open instruction <em>verify the answer</em> led to different checks across runs, including checks that could not fail. Naming the expected behaviour produced more specific assertions in these runs, but did not prevent the tool from reading the wrong source.</li>
-    <li><strong>Set boundaries for the evidence.</strong> An objective should specify where the answer must come from and what actions the tool may take to find it.</li>
-    <li><strong>Review the evaluation criteria too.</strong> Our initial rent rule accepted an off-topic reply simply because it contained no price. Whether a person or an AI writes a check, test it against known acceptable and unacceptable responses before trusting it.</li>
-  </ul>
-</section>
-
-<section id="adoption" aria-labelledby="adoption-title">
-  <h2 id="adoption-title">A practical approach to adopting AI-assisted testing</h2>
-  <p>The following is a proposed approach based on the evaluation, not an implemented programme.</p>
-  <ol class="article-points">
-    <li><strong>Agree on expected behaviour.</strong> Define what correct behaviour looks like, including acceptable and unacceptable conversational replies. The Test 4 refinement illustrates how specifying the expected behaviour can turn a presence check into a content check.</li>
-    <li><strong>Pilot with human review.</strong> Choose representative deterministic and conversational workflows in an authorised environment with a fixed budget. Give the tool one objective per test. Check the generated steps, assertions, source of evidence and whether the tool stayed within the agreed actions. The listing-page assertion and invented follow-up in Test 3 illustrate why this matters.</li>
-    <li><strong>Replay and establish stability.</strong> Version approved tests and replay them in continuous integration (CI), where checks run automatically when code changes. Start without blocking releases. Only stable checks, verified across repeated runs, should become release quality gates. The Test 1 replay is a candidate for further stability checks, not immediate promotion.</li>
-    <li><strong>Assign ownership.</strong> Make someone responsible for test maintenance and failure triage. Distinguish failures in the test, application or environment, as the platform did in the login scenario.</li>
-  </ol>
-  <p>The pilot should also produce numbers a team can act on, in plain terms:</p>
-  <div class="table-wrap"><table class="article-table">
-    <caption>Proposed measures for a pilot, each explained in plain English.</caption>
-    <thead><tr><th scope="col">Measure</th><th scope="col">What to track</th></thead>
-    <tbody>
-      <tr><td>Verdict agreement</td><td>How many reviewed verdicts matched an independent assessment; count false passes and false failures separately.</td></tr>
-      <tr><td>Coverage and assertion quality</td><td>How many agreed requirements have approved checks inspecting real state or content, not mere page loads or answer presence.</td></tr>
-      <tr><td>Rework</td><td>The share of generated tests needing material changes before approval: the real cost of authoring.</td></tr>
-      <tr><td>Execution stability</td><td>How often the same test gives different outcomes on an unchanged build, data and environment: flakiness.</td></tr>
-      <tr><td>Defect escape</td><td>The share of defects found after release rather than by the tests, within an agreed window, by severity.</td></tr>
-      <tr><td>Recovery time</td><td>For a production incident caused by an escaped defect, track the mean time from detection to service restoration. For a failed automated run, track separately the time spent investigating whether the failure lies in the test, the application or the environment.</td></tr>
-      <tr><td>Overall return on investment</td><td>Manual effort avoided, weighed against authoring, review, maintenance, execution and licence costs; credit consumption is one input.</td></tr>
-      <tr><td>AI evaluation reliability</td><td>How consistently the evaluator judges known acceptable and unacceptable replies across repeated evaluations.</td></tr>
-    </tbody>
-  </table></div>
-  <p>None of these numbers existed for our evaluation beyond the credit ledger and the verdict comparison; they belong in a pilot's plan.</p>
-</section>
-
-<section id="conclusion" aria-labelledby="conclusion-title">
-  <h2 id="conclusion-title">Conclusion</h2>
-  <p>The evaluation used a small budget, two representative applications, defined expectations and an independent review of every verdict.</p>
-  <p>The experiments demonstrated several useful capabilities and highlighted areas requiring human review:</p>
-  <ul class="article-points">
-    <li><strong>Test generation:</strong> The shopping cart test produced meaningful assertions covering the product and its quantity.</li>
-    <li><strong>Failure analysis:</strong> The invalid-login failure analysis correctly identified a problem with the generated test rather than the application.</li>
-    <li><strong>Replay efficiency:</strong> The recorded cart test replayed all 16 actions at 77% lower credit consumption than authoring.</li>
-    <li><strong>Verdict reliability:</strong> Only 4 of 10 authored verdicts matched the independent assessment. Every mismatch was traced to the check behind the verdict.</li>
-  </ul>
-  <p>These findings support a staged approach to adoption:</p>
-  <ol class="article-points">
-    <li>Agree on expected application behaviour.</li>
-    <li>Pilot AI-generated tests with human review.</li>
-    <li>Promote only sufficiently stable and validated checks to release quality gates.</li>
-    <li>Assign clear ownership for test maintenance.</li>
-    <li>Measure reliability, maintenance effort and operating costs.</li>
-  </ol>
-  <p>AI-assisted test generation can help with repetitive, well-specified workflows. Human judgement remains important when defining correct behaviour, reviewing assertions and deciding which tests can inform release decisions.</p>
-</section>
-
-<section id="scope" aria-labelledby="scope-title">
-  <h2 id="scope-title">Scope, evidence and references</h2>
-  <h3>Evaluation environment</h3>
-  <ul class="article-points">
-    <li><strong>Testing tool:</strong> TestMu AI Kane CLI 0.10.14.</li>
-    <li><strong>Execution environment:</strong> Locally installed Chrome browser.</li>
-    <li><strong>Access:</strong> Vendor's free plan.</li>
-    <li><strong>Execution support:</strong> OpenCode.</li>
-    <li><strong>Manual session recording:</strong> Playwright.</li>
-    <li><strong>Factual reference:</strong> The published property listing.</li>
-  </ul>
-  <h3>Evidence and access</h3>
-  <ul class="article-points">
-    <li>Every completed run was uploaded to the platform's Test Manager.</li>
-    <li>Generated tests, assertion records, screenshots and logs were saved as produced, with identifying details masked for publication.</li>
-    <li>Four manually driven chatbot sessions were recorded separately using Playwright.</li>
-    <li>The assistant was accessed only through its public interface as a normal visitor.</li>
-    <li>No account data, personal data or direct calls to hidden interfaces were involved.</li>
-  </ul>
-  <h3>Evaluation limitations</h3>
-  <p>The following platform capabilities and testing areas were not exercised:</p>
-  <ul class="article-points">
-    <li>Dedicated agent-testing mode.</li>
-    <li>Cloud execution grids and continuous integration.</li>
-    <li>Cross-browser and mobile testing.</li>
-    <li>Visual comparison and self-healing.</li>
-    <li>API, data and non-functional testing.</li>
-  </ul>
-  <p>The ten authored runs and one replay represent a small, unequal free-trial sample. The findings describe the observed experiments and should not be generalised to the entire platform.</p>
-  <p>This is an independent evaluation, with no affiliation with, or endorsement by, the tool vendor or the assistant's operator.</p>
-  <h3>Evidence index</h3>
-  <p>The complete records are available in the repository. Identifying details are masked in the published copies, while recorded figures and quoted text are preserved.</p>
-  <div class="table-wrap"><table class="article-table">
-    <thead><tr><th scope="col">Record</th><th scope="col">Contents</th></thead>
-    <tbody>
-      <tr><td><a href="evidence/findings/summary.md">Run summary</a></td><td>Full verdict table, stability notes and observations.</td></tr>
-      <tr><td><a href="evidence/findings/credits.md">Credit accounting</a></td><td>Balance before and after every run, both cost figures.</td></tr>
-      <tr><td><a href="evidence/findings/golden.json">Published reference values</a></td><td>The captured listing facts used as the reference.</td></tr>
-      <tr><td><a href="evidence/findings/setup.md">Setup record</a></td><td>Install, authentication and commands used.</td></tr>
-      <tr><td><a href="evidence/findings/how-it-connects.md">Platform notes</a></td><td>How the CLI connects browsers, results and exports, from the vendor documentation.</td></tr>
-      <tr><td><a href="evidence/findings/A1/runs.md">Test 1 run notes</a></td><td>Objective, test, assertion, replay record (folder A1).</td></tr>
-      <tr><td><a href="evidence/findings/A2/runs.md">Test 2 run notes</a></td><td>Both runs, assertion records and screenshots (folder A2).</td></tr>
-      <tr><td><a href="evidence/findings/B1/kane/runs.md">Test 3 run notes, original instruction</a></td><td>Both runs with replies and assertions (folder B1).</td></tr>
-      <tr><td><a href="evidence/findings/B1p/kane/runs.md">Test 3 run notes, refined instruction</a></td><td>Both runs, with the tool's follow-up messages (folder B1p).</td></tr>
-      <tr><td><a href="evidence/findings/B2/kane/runs.md">Test 4 run notes, original instruction</a></td><td>Both runs, plus the manually driven sessions (folder B2).</td></tr>
-      <tr><td><a href="evidence/findings/B2p/kane/runs.md">Test 4 run notes, refined instruction</a></td><td>The refined run, its assertion and reply (folder B2p).</td></tr>
-    </tbody>
-  </table></div>
-  <h3>References</h3>
-  <p><a href="https://github.com/sreekanth-chaliyeduth/evaluating-ai-test-generation" rel="noopener">GitHub repository for this evaluation</a> · <a href="https://www.testmuai.com/docs/kane-cli-cli-reference" rel="noopener">Kane CLI reference (TestMu AI documentation)</a> · <a href="https://www.testmuai.com/docs/kane-cli-testmd-running" rel="noopener">Kane CLI recorded-test replay (TestMu AI documentation)</a> · <a href="https://pipeline-rescue.sreekanthc.com/" rel="noopener">Pipeline Rescue Kit</a>, a related study (<a href="https://github.com/sreekanth-chaliyeduth/pipeline-rescue-kit" rel="noopener">repository</a>)</p>
-</section>
-
 </main>
-<footer class="site-footer">
-  <p>Evaluating AI Test Generation · <a class="author-link" href="https://www.linkedin.com/in/sreekanth-chaliyeduth/" rel="noopener">Sreekanth C</a>. Independent evaluation; no affiliation with or endorsement by the tool vendor or the assistant's operator. Related work: <a href="https://pipeline-rescue.sreekanthc.com/" rel="noopener">Pipeline Rescue Kit</a>.</p>
-  <p><a class="back-top" href="#top">Back to top</a></p>
-</footer>
+<footer class="site-footer"><p>Independent learning exercise. No affiliation with or endorsement by the tool vendor or the assistant's operator. <a href="https://github.com/sreekanth-chaliyeduth/evaluating-ai-test-generation">GitHub repository</a> · <a href="#top">Back to top</a></p></footer>
+<script>
+// Expand a folded record only when the reader follows a link to it.
+function revealRecord() { const id=location.hash.slice(1); if(!id)return; const target=document.getElementById(id); if(!target)return; const panel=target.closest('details'); if(panel){panel.open=true; target.scrollIntoView({block:'start'});} }
+window.addEventListener('hashchange',revealRecord);window.addEventListener('DOMContentLoaded',revealRecord);
+</script>
 </body>
 </html>
